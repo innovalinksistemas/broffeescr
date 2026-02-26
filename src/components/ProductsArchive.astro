@@ -1,0 +1,188 @@
+---
+import { products } from '../data/products';
+
+const productImage =
+  'https://cdn.arenalcloud.com/arenal-a65b6eb9-29d7-4dec-9784-b1b37ff7dfce-broffess/bolsa_ab77a8b0.jpeg';
+
+const intensityOptions = [
+  { label: 'Ligero', value: 'ligero' },
+  { label: 'Medio', value: 'medio' },
+  { label: 'Oscuro', value: 'oscuro' },
+];
+
+const flavorOptions = [
+  { label: 'Tostado', value: 'tostado' },
+  { label: 'Terroso', value: 'terroso' },
+  { label: 'Cítrico', value: 'citrico' },
+  { label: 'Terciopelo', value: 'terciopelo' },
+];
+---
+
+<section class="relative overflow-hidden bg-black text-white" id="productos">
+  <div class="pointer-events-none absolute inset-0">
+    <div class="absolute left-12 top-24 h-[320px] w-[320px] rounded-full border border-yellow-500/10"></div>
+    <div class="absolute right-16 bottom-20 h-[260px] w-[260px] rounded-full border border-yellow-500/10"></div>
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_25%_10%,rgba(140,90,20,0.18),rgba(0,0,0,0.9)_55%,rgba(0,0,0,1)_75%)]"></div>
+  </div>
+
+  <div class="relative mx-auto max-w-6xl px-6 py-20">
+    <div class="max-w-2xl">
+      <span class="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-1 text-[10px] uppercase tracking-[0.4em] text-white/60">
+        Archivo de origen premium
+      </span>
+      <h1 class="mt-6 text-4xl font-light tracking-tight sm:text-5xl">
+        La textura del tueste
+      </h1>
+      <p class="mt-4 text-sm text-white/60 sm:text-base">
+        Narrativa sensorial a través del tueste en pequeños lotes. Explora nuestra colección donde
+        cada grano conserva la huella de su origen y su oficio.
+      </p>
+    </div>
+
+    <div class="mt-12 grid gap-10 lg:grid-cols-[260px_1fr]">
+      <aside class="space-y-8 text-sm text-white/60" data-filters>
+        <div>
+          <p class="text-xs uppercase tracking-[0.35em] text-white/50">Curar colección</p>
+          <div class="mt-4 space-y-3">
+            {intensityOptions.map((item) => (
+              <label class="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  value={item.value}
+                  data-filter="intensity"
+                  class="h-4 w-4 rounded border-white/20 bg-transparent accent-yellow-400"
+                />
+                <span>{item.label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <p class="text-xs uppercase tracking-[0.35em] text-white/50">Perfil de sabor</p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            {flavorOptions.map((item) => (
+              <label class="flex items-center gap-2 rounded-full border border-white/15 px-3 py-1 text-[10px] uppercase tracking-[0.25em] text-white/60">
+                <input
+                  type="checkbox"
+                  value={item.value}
+                  data-filter="flavor"
+                  class="h-3 w-3 rounded border-white/20 bg-transparent accent-yellow-400"
+                />
+                <span>{item.label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <div class="rounded-sm border border-white/10 bg-white/5 p-5">
+          <p class="text-[10px] uppercase tracking-[0.35em] text-yellow-400">Artisan club</p>
+          <h3 class="mt-3 text-lg font-light text-white">Roastery Concierge</h3>
+          <button class="mt-5 w-full rounded-sm bg-yellow-400 px-4 py-2 text-xs font-semibold uppercase tracking-[0.35em] text-black">
+            Suscribirme
+          </button>
+        </div>
+      </aside>
+
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-4 text-xs uppercase tracking-[0.35em] text-white/50">
+          <span>
+            Archivo selecto · <span data-count>{products.length}</span> unidades
+          </span>
+          <span>
+            Filtro: <span class="text-white/80" data-filter-label>Todos</span>
+          </span>
+        </div>
+
+        <div class="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3" data-grid>
+          {products.map((product) => (
+            <article
+              class="group"
+              data-intensity={product.intensity}
+              data-flavors={product.flavors.join(',')}
+            >
+              <div class="relative overflow-hidden rounded-sm border border-white/10 bg-white/5">
+                <img
+                  src={productImage}
+                  alt={product.name}
+                  class="h-56 w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  loading="lazy"
+                />
+                <span class="absolute right-3 top-3 rounded-sm bg-yellow-400 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.3em] text-black">
+                  ${product.price.toFixed(2)}
+                </span>
+              </div>
+              <div class="mt-4">
+                <p class="text-[10px] uppercase tracking-[0.35em] text-white/50">{product.note}</p>
+                <h3 class="mt-2 text-lg font-light text-white">{product.name}</h3>
+                <a
+                  href={`/productos/${product.slug}`}
+                  class="mt-3 inline-flex text-xs uppercase tracking-[0.35em] text-yellow-400/80 transition-colors hover:text-yellow-300"
+                >
+                  Examinar perfil
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div class="mt-10 flex items-center justify-center gap-3 text-xs uppercase tracking-[0.35em] text-white/40">
+          <button class="h-9 w-9 rounded-sm border border-white/15">01</button>
+          <button class="h-9 w-9 rounded-sm border border-white/15">02</button>
+          <button class="h-9 w-9 rounded-sm border border-white/15">03</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script type="module">
+  const filters = document.querySelector('[data-filters]');
+  const grid = document.querySelector('[data-grid]');
+  const countEl = document.querySelector('[data-count]');
+  const labelEl = document.querySelector('[data-filter-label]');
+
+  if (filters && grid && countEl && labelEl) {
+    const cards = Array.from(grid.querySelectorAll('[data-intensity]'));
+
+    const applyFilters = () => {
+      const intensitySet = new Set(
+        Array.from(filters.querySelectorAll('input[data-filter="intensity"]'))
+          .filter((input) => input.checked)
+          .map((input) => input.value)
+      );
+
+      const flavorSet = new Set(
+        Array.from(filters.querySelectorAll('input[data-filter="flavor"]'))
+          .filter((input) => input.checked)
+          .map((input) => input.value)
+      );
+
+      let visibleCount = 0;
+
+      cards.forEach((card) => {
+        const intensity = card.dataset.intensity;
+        const flavors = (card.dataset.flavors || '').split(',');
+
+        const intensityMatch = intensitySet.size === 0 || intensitySet.has(intensity);
+        const flavorMatch = flavorSet.size === 0 || flavors.some((f) => flavorSet.has(f));
+
+        if (intensityMatch && flavorMatch) {
+          card.classList.remove('hidden');
+          visibleCount += 1;
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+
+      const labelParts = [];
+      if (intensitySet.size) labelParts.push('Tueste');
+      if (flavorSet.size) labelParts.push('Sabor');
+      labelEl.textContent = labelParts.length ? labelParts.join(' · ') : 'Todos';
+      countEl.textContent = String(visibleCount).padStart(2, '0');
+    };
+
+    filters.addEventListener('change', applyFilters);
+    applyFilters();
+  }
+</script>

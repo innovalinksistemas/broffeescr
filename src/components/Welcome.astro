@@ -1,0 +1,74 @@
+---
+const stat = 'EST. MMXXIV';
+const coffeeImage =
+  'https://cdn.arenalcloud.com/arenal-a65b6eb9-29d7-4dec-9784-b1b37ff7dfce-broffess/caf_80ec6df8.jpg';
+---
+
+<section class="relative isolate min-h-screen overflow-hidden bg-black text-white">
+  <div class="pointer-events-none absolute inset-0">
+    <img
+      src={coffeeImage}
+      alt=""
+      class="absolute inset-0 h-full w-full object-cover opacity-30"
+      loading="eager"
+      fetchpriority="high"
+    />
+    <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/60 to-black/90"></div>
+    <div class="absolute -left-32 top-24 h-[520px] w-[520px] rounded-full border border-yellow-500/25"></div>
+    <div class="absolute left-1/2 top-10 h-[720px] w-[720px] -translate-x-1/2 rounded-full border border-yellow-500/15"></div>
+    <div class="absolute left-1/2 top-0 h-32 w-px -translate-x-1/2 bg-yellow-500/30"></div>
+    <div class="absolute left-1/2 top-60 h-px w-[520px] -translate-x-1/2 bg-yellow-500/25"></div>
+    <div class="absolute left-1/2 top-36 -translate-x-1/2 rounded-sm border border-yellow-500/40 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.35em] text-yellow-400">
+      {stat}
+    </div>
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(140,90,20,0.25),rgba(0,0,0,0.9)_55%,rgba(0,0,0,1)_70%)]"></div>
+  </div>
+
+  <div class="hero-content relative mx-auto flex min-h-screen max-w-6xl flex-col items-center justify-center px-6 pb-24 pt-32 text-center">
+    <p class="hero-kicker mb-6 text-xs uppercase tracking-[0.45em] text-white/60">Café de autor</p>
+    <h1 class="hero-title text-4xl font-light tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
+      Pura Vida en Cada <span class="font-semibold text-yellow-400">Tueste</span>
+    </h1>
+    <p class="hero-subtitle mt-6 max-w-2xl text-sm text-white/60 sm:text-base">
+      Café artesanal meticulosamente seleccionado y tostado en pequeños lotes para definir el
+      paladar moderno.
+    </p>
+
+    <div class="hero-actions mt-10 flex flex-wrap items-center justify-center gap-4">
+      <a
+        href="/productos"
+        class="rounded-sm bg-yellow-400 px-8 py-3 text-xs font-semibold uppercase tracking-[0.35em] text-black transition-colors hover:bg-yellow-300"
+      >
+        Comprar ahora
+      </a>
+      <a
+        href="#el-arte"
+        class="rounded-sm border border-white/30 px-8 py-3 text-xs font-semibold uppercase tracking-[0.35em] text-white/80 transition-colors hover:border-white/60 hover:text-white"
+      >
+        La historia
+      </a>
+    </div>
+  </div>
+</section>
+
+<script type="module">
+  import gsap from 'gsap';
+
+  const section = document.querySelector('section');
+  const title = document.querySelector('.hero-title');
+  const subtitle = document.querySelector('.hero-subtitle');
+  const kicker = document.querySelector('.hero-kicker');
+  const actions = document.querySelector('.hero-actions');
+
+  if (section && title && subtitle && kicker && actions) {
+    gsap.set([title, subtitle, kicker, actions], { opacity: 0, y: 18 });
+
+    gsap.to([kicker, title, subtitle, actions], {
+      opacity: 1,
+      y: 0,
+      duration: 0.9,
+      stagger: 0.12,
+      ease: 'power3.out',
+    });
+  }
+</script>

@@ -1,0 +1,89 @@
+---
+import isotipo from '../assets/IsotipoWhite.png';
+
+const navItems = [
+  { label: 'Inicio', href: '/' },
+  { label: 'El Arte', href: '#el-arte' },
+  { label: 'Tienda', href: '/productos' },
+  { label: 'Revista', href: '#revista' },
+  { label: 'Contacto', href: '/contacto' },
+];
+---
+
+<header class="w-full bg-black text-white">
+  <div class="mx-auto flex h-20 max-w-6xl items-center justify-between px-6">
+    <a href="/" class="flex items-center gap-3">
+      <img
+        src={isotipo.src}
+        width="44"
+        height="44"
+        alt="Broffees"
+        class="h-11 w-11 rounded-sm object-contain"
+        loading="eager"
+      />
+      <span class="hidden text-sm uppercase tracking-[0.35em] text-white/80 md:inline">Broffees</span>
+    </a>
+
+    <nav class="hidden items-center gap-10 text-[12px] font-semibold uppercase tracking-[0.35em] text-white/80 md:flex">
+      {navItems.map((item) => (
+        <a href={item.href} class="transition-colors hover:text-white">
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="flex items-center gap-5">
+      <button aria-label="Buscar" class="text-white/80 transition-colors hover:text-white">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </button>
+
+      <a href="/carrito" aria-label="Carrito" class="relative text-white/80 transition-colors hover:text-white">
+        <span
+          class="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-amber-400 text-[10px] font-bold text-black"
+          data-cart-count
+        >
+          0
+        </span>
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 6h15l-1.5 9h-12z"></path>
+          <path d="M6 6l-2-3"></path>
+          <circle cx="9" cy="20" r="1"></circle>
+          <circle cx="18" cy="20" r="1"></circle>
+        </svg>
+      </a>
+
+      <button class="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-white/80 transition-colors hover:border-white/40 hover:text-white md:hidden" aria-label="Abrir menú">
+        <span class="sr-only">Abrir menú</span>
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<script type="module">
+  const badge = document.querySelector('[data-cart-count]');
+
+  const getCartCount = () => {
+    try {
+      const items = JSON.parse(localStorage.getItem('broffees_cart') || '[]');
+      return items.reduce((sum, item) => sum + (item.qty || 0), 0);
+    } catch {
+      return 0;
+    }
+  };
+
+  const updateBadge = () => {
+    if (!badge) return;
+    badge.textContent = String(getCartCount());
+  };
+
+  updateBadge();
+  window.addEventListener('cart:updated', updateBadge);
+</script>

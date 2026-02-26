@@ -1,0 +1,201 @@
+---
+import "../styles/global.css";
+
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout>
+  <Header />
+  <main class="bg-black text-white">
+    <section class="relative overflow-hidden">
+      <div class="pointer-events-none absolute inset-0">
+        <div class="absolute left-10 top-16 h-[240px] w-[240px] rounded-full border border-yellow-500/10"></div>
+        <div class="absolute right-10 bottom-12 h-[200px] w-[200px] rounded-full border border-yellow-500/10"></div>
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(140,90,20,0.18),rgba(0,0,0,0.92)_55%,rgba(0,0,0,1)_75%)]"></div>
+      </div>
+
+      <div class="relative mx-auto max-w-5xl px-6 py-20">
+        <h1 class="text-3xl font-light tracking-tight sm:text-4xl">Carrito</h1>
+        <p class="mt-3 text-sm text-white/60">Revisa tus tuestes antes de finalizar el pedido.</p>
+
+        <div class="mt-10 grid gap-8 lg:grid-cols-[1.6fr_1fr]">
+          <div class="space-y-6">
+            <div class="space-y-4" data-cart-list></div>
+
+            <div class="rounded-sm border border-white/10 bg-white/5 p-6">
+              <h2 class="text-lg font-light">Finalizar pedido</h2>
+              <p class="mt-2 text-sm text-white/60">
+                Completa tus datos y confirmaremos tu solicitud.
+              </p>
+              <form class="mt-6 grid gap-4" data-checkout>
+                <input
+                  type="text"
+                  name="nombre"
+                  placeholder="Nombre completo"
+                  required
+                  class="w-full rounded-sm border border-white/15 bg-black/60 px-4 py-3 text-sm text-white/80 placeholder:text-white/40 focus:outline-none"
+                />
+                <input
+                  type="email"
+                  name="email"
+                  placeholder="Correo electrónico"
+                  required
+                  class="w-full rounded-sm border border-white/15 bg-black/60 px-4 py-3 text-sm text-white/80 placeholder:text-white/40 focus:outline-none"
+                />
+                <input
+                  type="text"
+                  name="direccion"
+                  placeholder="Dirección de entrega"
+                  required
+                  class="w-full rounded-sm border border-white/15 bg-black/60 px-4 py-3 text-sm text-white/80 placeholder:text-white/40 focus:outline-none"
+                />
+                <textarea
+                  name="nota"
+                  rows="3"
+                  placeholder="Notas para el pedido (opcional)"
+                  class="w-full rounded-sm border border-white/15 bg-black/60 px-4 py-3 text-sm text-white/80 placeholder:text-white/40 focus:outline-none"
+                ></textarea>
+                <button
+                  type="submit"
+                  class="rounded-sm bg-yellow-400 px-4 py-3 text-xs font-semibold uppercase tracking-[0.35em] text-black"
+                >
+                  Confirmar solicitud
+                </button>
+                <p class="text-xs uppercase tracking-[0.35em] text-yellow-400/80" data-checkout-status></p>
+              </form>
+            </div>
+          </div>
+
+          <div class="rounded-sm border border-white/10 bg-white/5 p-6">
+            <p class="text-xs uppercase tracking-[0.35em] text-white/50">Resumen</p>
+            <div class="mt-6 space-y-3 text-sm text-white/60">
+              <div class="flex items-center justify-between">
+                <span>Subtotal</span>
+                <span data-subtotal>$0.00</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span>Envío</span>
+                <span>$0.00</span>
+              </div>
+              <div class="flex items-center justify-between border-t border-white/10 pt-4 text-white">
+                <span>Total</span>
+                <span data-total>$0.00</span>
+              </div>
+            </div>
+            <button class="mt-6 w-full rounded-sm bg-yellow-400 px-4 py-3 text-xs font-semibold uppercase tracking-[0.35em] text-black">
+              Continuar con el pedido
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>
+
+<script type="module">
+  const listEl = document.querySelector('[data-cart-list]');
+  const subtotalEl = document.querySelector('[data-subtotal]');
+  const totalEl = document.querySelector('[data-total]');
+  const checkoutForm = document.querySelector('[data-checkout]');
+  const checkoutStatus = document.querySelector('[data-checkout-status]');
+
+  const readCart = () => {
+    try {
+      return JSON.parse(localStorage.getItem('broffees_cart') || '[]');
+    } catch {
+      return [];
+    }
+  };
+
+  const writeCart = (items) => {
+    localStorage.setItem('broffees_cart', JSON.stringify(items));
+    window.dispatchEvent(new CustomEvent('cart:updated'));
+  };
+
+  const formatMoney = (value) => `$${value.toFixed(2)}`;
+
+  const renderCart = () => {
+    const cart = readCart();
+
+    if (!listEl) return;
+    if (cart.length === 0) {
+      listEl.innerHTML = `
+        <div class="rounded-sm border border-white/10 bg-white/5 p-6 text-sm text-white/60">
+          Tu carrito está vacío.
+        </div>
+      `;
+      if (subtotalEl) subtotalEl.textContent = '$0.00';
+      if (totalEl) totalEl.textContent = '$0.00';
+      return;
+    }
+
+    let subtotal = 0;
+    listEl.innerHTML = '';
+
+    cart.forEach((item, index) => {
+      const lineTotal = item.price * item.qty;
+      subtotal += lineTotal;
+
+      const card = document.createElement('div');
+      card.className = 'flex flex-wrap items-center gap-4 rounded-sm border border-white/10 bg-white/5 p-4';
+      card.innerHTML = `
+        <img src="${item.image}" alt="${item.name}" class="h-20 w-20 rounded-sm object-cover" />
+        <div class="flex-1">
+          <h2 class="text-base font-light text-white">${item.name}</h2>
+          <p class="mt-1 text-xs uppercase tracking-[0.3em] text-white/50">${item.grind} · ${item.weight}</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button class="h-8 w-8 rounded-sm border border-white/15 text-white/70" data-action="dec" data-index="${index}">-</button>
+          <span class="min-w-[24px] text-center text-sm">${item.qty}</span>
+          <button class="h-8 w-8 rounded-sm border border-white/15 text-white/70" data-action="inc" data-index="${index}">+</button>
+        </div>
+        <div class="text-sm text-white">${formatMoney(lineTotal)}</div>
+        <button class="text-xs uppercase tracking-[0.3em] text-white/40" data-action="remove" data-index="${index}">Eliminar</button>
+      `;
+      listEl.appendChild(card);
+    });
+
+    if (subtotalEl) subtotalEl.textContent = formatMoney(subtotal);
+    if (totalEl) totalEl.textContent = formatMoney(subtotal);
+  };
+
+  listEl?.addEventListener('click', (event) => {
+    const target = event.target.closest('button');
+    if (!target) return;
+
+    const action = target.dataset.action;
+    const index = Number(target.dataset.index);
+    const cart = readCart();
+    const item = cart[index];
+    if (!item) return;
+
+    if (action === 'inc') item.qty += 1;
+    if (action === 'dec') item.qty = Math.max(1, item.qty - 1);
+    if (action === 'remove') cart.splice(index, 1);
+
+    writeCart(cart);
+    renderCart();
+  });
+
+  renderCart();
+
+  checkoutForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const cart = readCart();
+    if (cart.length === 0) {
+      if (checkoutStatus) checkoutStatus.textContent = 'Tu carrito está vacío.';
+      return;
+    }
+
+    if (checkoutStatus) {
+      checkoutStatus.textContent = 'Solicitud enviada. Te contactaremos pronto.';
+    }
+
+    writeCart([]);
+    renderCart();
+    checkoutForm.reset();
+  });
+</script>
