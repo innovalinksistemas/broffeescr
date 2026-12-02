@@ -1,5 +1,6 @@
 ---
-const stat = 'EST. MMXXIV';
+import isotipo from '../assets/IsotipoWhite.png';
+
 const coffeeImage =
   'https://cdn.arenalcloud.com/arenal-a65b6eb9-29d7-4dec-9784-b1b37ff7dfce-broffess/caf_80ec6df8.jpg';
 ---
@@ -14,30 +15,35 @@ const coffeeImage =
       fetchpriority="high"
     />
     <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/60 to-black/90"></div>
-    <div class="absolute -left-32 top-24 h-[520px] w-[520px] rounded-full border border-yellow-500/25"></div>
-    <div class="absolute left-1/2 top-10 h-[720px] w-[720px] -translate-x-1/2 rounded-full border border-yellow-500/15"></div>
-    <div class="absolute left-1/2 top-0 h-32 w-px -translate-x-1/2 bg-yellow-500/30"></div>
-    <div class="absolute left-1/2 top-60 h-px w-[520px] -translate-x-1/2 bg-yellow-500/25"></div>
-    <div class="absolute left-1/2 top-36 -translate-x-1/2 rounded-sm border border-yellow-500/40 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.35em] text-yellow-400">
-      {stat}
-    </div>
+    <div class="absolute -left-32 top-24 h-[520px] w-[520px] rounded-full border border-ember/25"></div>
+    <div class="absolute left-1/2 top-10 h-[720px] w-[720px] -translate-x-1/2 rounded-full border border-ember/15"></div>
+    <div class="absolute left-1/2 top-0 h-28 w-px -translate-x-1/2 bg-ember/30"></div>
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(140,90,20,0.25),rgba(0,0,0,0.9)_55%,rgba(0,0,0,1)_70%)]"></div>
   </div>
 
-  <div class="hero-content relative mx-auto flex min-h-screen max-w-6xl flex-col items-center justify-center px-6 pb-24 pt-32 text-center">
-    <p class="hero-kicker mb-6 text-xs uppercase tracking-[0.45em] text-white/60">Café de autor</p>
-    <h1 class="hero-title text-4xl font-light tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
-      Pura Vida en Cada <span class="font-semibold text-yellow-400">Tueste</span>
-    </h1>
-    <p class="hero-subtitle mt-6 max-w-2xl text-sm text-white/60 sm:text-base">
-      Café artesanal meticulosamente seleccionado y tostado en pequeños lotes para definir el
-      paladar moderno.
+  <div class="relative mx-auto flex min-h-screen max-w-6xl flex-col items-center justify-center px-6 pb-24 pt-28 text-center">
+    <!-- Sello Broffees: los puños se encuentran con el grano en medio -->
+    <div class="bump relative h-14 w-[168px] sm:h-16 sm:w-[192px]" role="img" aria-label="Broffees: dos puños chocando con un grano de café en medio">
+      <img src={isotipo.src} alt="" class="bump-left absolute inset-0 h-full w-full object-contain" />
+      <img src={isotipo.src} alt="" class="bump-bean absolute inset-0 h-full w-full object-contain" />
+      <img src={isotipo.src} alt="" class="bump-right absolute inset-0 h-full w-full object-contain" />
+    </div>
+    <p class="hero-fade mt-5 rounded-sm border border-ember/40 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.35em] text-ember" style="animation-delay:.9s">
+      Coffee Company · La Fortuna, CR
     </p>
 
-    <div class="hero-actions mt-10 flex flex-wrap items-center justify-center gap-4">
+    <h1 class="hero-fade mt-8 text-4xl font-light tracking-tight sm:text-5xl md:text-6xl lg:text-7xl" style="animation-delay:1s">
+      Pura Vida en Cada <span class="font-semibold italic text-ember">Tueste</span>
+    </h1>
+    <p class="hero-fade mt-6 max-w-2xl text-sm text-white/60 sm:text-base" style="animation-delay:1.1s">
+      Café de especialidad tostado en pequeños lotes en La Fortuna. Hecho entre amigos, para compartirlo con los tuyos,
+      en Costa Rica y en el mundo.
+    </p>
+
+    <div class="hero-fade mt-10 flex flex-wrap items-center justify-center gap-4" style="animation-delay:1.2s">
       <a
         href="/productos"
-        class="rounded-sm bg-yellow-400 px-8 py-3 text-xs font-semibold uppercase tracking-[0.35em] text-black transition-colors hover:bg-yellow-300"
+        class="rounded-sm bg-ember px-8 py-3 text-xs font-semibold uppercase tracking-[0.35em] text-black transition-colors hover:bg-lava"
       >
         Comprar ahora
       </a>
@@ -51,24 +57,20 @@ const coffeeImage =
   </div>
 </section>
 
-<script type="module">
-  import gsap from 'gsap';
+<style>
+  /* El isotipo se divide en tres partes recortando la misma imagen: puño izquierdo, grano y puño derecho. */
+  .bump-left { clip-path: inset(0 61% 0 0); animation: fist-left 0.9s cubic-bezier(0.3, 0.9, 0.3, 1.15) 0.15s both; }
+  .bump-right { clip-path: inset(0 0 0 61%); animation: fist-right 0.9s cubic-bezier(0.3, 0.9, 0.3, 1.15) 0.15s both; }
+  .bump-bean { clip-path: inset(0 39.5% 0 39.5%); animation: bean-in 0.6s ease-out 0.6s both; }
 
-  const section = document.querySelector('section');
-  const title = document.querySelector('.hero-title');
-  const subtitle = document.querySelector('.hero-subtitle');
-  const kicker = document.querySelector('.hero-kicker');
-  const actions = document.querySelector('.hero-actions');
+  @keyframes fist-left { from { opacity: 0; transform: translateX(-46px); } to { opacity: 1; transform: none; } }
+  @keyframes fist-right { from { opacity: 0; transform: translateX(46px); } to { opacity: 1; transform: none; } }
+  @keyframes bean-in { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
 
-  if (section && title && subtitle && kicker && actions) {
-    gsap.set([title, subtitle, kicker, actions], { opacity: 0, y: 18 });
+  .hero-fade { animation: hero-fade 0.8s ease-out both; }
+  @keyframes hero-fade { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
-    gsap.to([kicker, title, subtitle, actions], {
-      opacity: 1,
-      y: 0,
-      duration: 0.9,
-      stagger: 0.12,
-      ease: 'power3.out',
-    });
+  @media (prefers-reduced-motion: reduce) {
+    .bump-left, .bump-right, .bump-bean, .hero-fade { animation: none; }
   }
-</script>
+</style>

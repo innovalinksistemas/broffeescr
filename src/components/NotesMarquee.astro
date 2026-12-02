@@ -1,0 +1,19 @@
+---
+const notes = ['Cacao', 'Miel', 'Panela', 'Cítricos', 'Caramelo', 'Nuez', 'Especias'];
+---
+
+<div class="border-y border-crema/10 bg-roast py-7" aria-label="Notas de sabor">
+  <ul class="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-3 px-6">
+    {notes.map((note, i) => (
+      <li class="flex items-center gap-8 font-display text-2xl font-light italic text-crema/75 sm:text-3xl">
+        {i > 0 && (
+          <svg class="h-4 w-3 text-ember" viewBox="0 0 28 40" aria-hidden="true">
+            <ellipse cx="14" cy="20" rx="12" ry="18" fill="currentColor" />
+            <path d="M14 3 C8 14 20 26 14 37" fill="none" stroke="#0d0806" stroke-width="2" />
+          </svg>
+        )}
+        {note}
+      </li>
+    ))}
+  </ul>
+</div>

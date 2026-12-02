@@ -3,50 +3,32 @@ import isotipo from '../assets/IsotipoWhite.png';
 
 const navItems = [
   { label: 'Inicio', href: '/' },
-  { label: 'El Arte', href: '#el-arte' },
   { label: 'Tienda', href: '/productos' },
-  { label: 'Revista', href: '#revista' },
-  { label: 'Contacto', href: '/contacto' },
+  { label: 'Tu tueste', href: '/#laboratorio' },
+  { label: 'Historia', href: '/#el-arte' },
+  { label: 'Contacto', href: '#contacto' },
 ];
 ---
 
-<header class="w-full bg-black text-white">
+<header class="sticky top-0 z-50 w-full border-b border-transparent bg-espresso/85 text-white backdrop-blur-xl transition-[transform,border-color] duration-500" data-header>
   <div class="mx-auto flex h-20 max-w-6xl items-center justify-between px-6">
     <a href="/" class="flex items-center gap-3">
-      <img
-        src={isotipo.src}
-        width="44"
-        height="44"
-        alt="Broffees"
-        class="h-11 w-11 rounded-sm object-contain"
-        loading="eager"
-      />
-      <span class="hidden text-sm uppercase tracking-[0.35em] text-white/80 md:inline">Broffees</span>
+      <img src={isotipo.src} width="96" height="32" alt="Broffees" class="h-8 w-auto object-contain" loading="eager" />
+      <span class="hidden font-display text-lg tracking-wide text-crema md:inline">Broffees</span>
     </a>
 
-    <nav class="hidden items-center gap-10 text-[12px] font-semibold uppercase tracking-[0.35em] text-white/80 md:flex">
+    <nav class="hidden items-center gap-9 text-[11px] font-semibold uppercase tracking-[0.3em] text-crema/70 md:flex" aria-label="Principal">
       {navItems.map((item) => (
-        <a href={item.href} class="transition-colors hover:text-white">
+        <a href={item.href} class="group relative py-2 transition-colors hover:text-crema">
           {item.label}
+          <span class="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-ember transition-transform duration-300 group-hover:scale-x-100"></span>
         </a>
       ))}
     </nav>
 
-    <div class="flex items-center gap-5">
-      <button aria-label="Buscar" class="text-white/80 transition-colors hover:text-white">
-        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="7"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-      </button>
-
-      <a href="/carrito" aria-label="Carrito" class="relative text-white/80 transition-colors hover:text-white">
-        <span
-          class="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-amber-400 text-[10px] font-bold text-black"
-          data-cart-count
-        >
-          0
-        </span>
+    <div class="flex items-center gap-4">
+      <a href="/carrito" aria-label="Carrito" class="relative flex h-10 w-10 items-center justify-center rounded-full border border-crema/15 text-crema/80 transition-colors hover:border-ember hover:text-crema" data-cart-link>
+        <span class="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-ember px-1 text-[10px] font-bold text-black" data-cart-count>0</span>
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M6 6h15l-1.5 9h-12z"></path>
           <path d="M6 6l-2-3"></path>
@@ -55,35 +37,71 @@ const navItems = [
         </svg>
       </a>
 
-      <button class="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-white/80 transition-colors hover:border-white/40 hover:text-white md:hidden" aria-label="Abrir menú">
-        <span class="sr-only">Abrir menú</span>
-        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-          <line x1="4" y1="7" x2="20" y2="7"></line>
-          <line x1="4" y1="12" x2="20" y2="12"></line>
-          <line x1="4" y1="17" x2="20" y2="17"></line>
+      <button type="button" class="flex h-10 w-10 items-center justify-center rounded-full border border-crema/15 text-crema/80 md:hidden" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="8" x2="20" y2="8" data-bar-top class="origin-center transition-transform duration-300 [transform-box:fill-box]"></line>
+          <line x1="4" y1="16" x2="20" y2="16" data-bar-bottom class="origin-center transition-transform duration-300 [transform-box:fill-box]"></line>
         </svg>
       </button>
     </div>
   </div>
+
+  <nav id="mobile-menu" class="hidden border-t border-crema/10 bg-espresso/95 px-6 pb-10 pt-6 md:hidden" aria-label="Menú móvil" data-menu>
+    {navItems.map((item, i) => (
+      <a href={item.href} class="flex items-baseline gap-4 border-b border-crema/10 py-4 font-display text-3xl font-light text-crema" data-menu-link>
+        <span class="text-xs text-ember">0{i + 1}</span>{item.label}
+      </a>
+    ))}
+  </nav>
 </header>
 
-<script type="module">
-  const badge = document.querySelector('[data-cart-count]');
+<script>
+  import { CART_EVENT, cartCount } from '../lib/cart';
+  import { gsap, prefersReducedMotion } from '../lib/motion';
 
-  const getCartCount = () => {
-    try {
-      const items = JSON.parse(localStorage.getItem('broffees_cart') || '[]');
-      return items.reduce((sum, item) => sum + (item.qty || 0), 0);
-    } catch {
-      return 0;
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const badge = document.querySelector<HTMLElement>('[data-cart-count]')!;
+  const cartLink = document.querySelector<HTMLElement>('[data-cart-link]')!;
+
+  // Contador del carrito, con un pequeño rebote cuando cambia
+  let lastCount = -1;
+  const updateBadge = () => {
+    const count = cartCount();
+    badge.textContent = String(count);
+    badge.classList.toggle('hidden', count === 0);
+    if (lastCount !== -1 && count > lastCount && !prefersReducedMotion()) {
+      gsap.fromTo(cartLink, { scale: 1 }, { scale: 1.25, duration: 0.18, yoyo: true, repeat: 1, ease: 'power2.out' });
+    }
+    lastCount = count;
+  };
+  updateBadge();
+  window.addEventListener(CART_EVENT, updateBadge);
+  window.addEventListener('storage', updateBadge);
+
+  // Línea inferior sutil al bajar
+  window.addEventListener('scroll', () => {
+    header.classList.toggle('border-crema/10', window.scrollY > 10);
+  }, { passive: true });
+
+  // Menú móvil
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]')!;
+  const menu = document.querySelector<HTMLElement>('[data-menu]')!;
+  const top = toggle.querySelector<SVGLineElement>('[data-bar-top]')!;
+  const bottom = toggle.querySelector<SVGLineElement>('[data-bar-bottom]')!;
+
+  const setMenu = (open: boolean) => {
+    menu.classList.toggle('hidden', !open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+    top.style.transform = open ? 'translateY(4px) rotate(45deg)' : '';
+    bottom.style.transform = open ? 'translateY(-4px) rotate(-45deg)' : '';
+    if (open && !prefersReducedMotion()) {
+      gsap.from(menu.querySelectorAll('[data-menu-link]'), { opacity: 0, x: -20, stagger: 0.06, duration: 0.4, ease: 'power2.out' });
     }
   };
-
-  const updateBadge = () => {
-    if (!badge) return;
-    badge.textContent = String(getCartCount());
-  };
-
-  updateBadge();
-  window.addEventListener('cart:updated', updateBadge);
+  toggle.addEventListener('click', () => setMenu(menu.classList.contains('hidden')));
+  menu.querySelectorAll('[data-menu-link]').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setMenu(false);
+  });
 </script>

@@ -1,0 +1,110 @@
+---
+import "../styles/global.css";
+
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Tu pedido · Broffees">
+  <Header />
+  <main class="min-h-[60vh] bg-black text-white">
+    <section class="relative mx-auto max-w-3xl px-6 py-20">
+      <p class="text-xs uppercase tracking-[0.35em] text-white/50">Estado del pedido</p>
+      <div data-order class="mt-6 text-sm text-white/60">Cargando pedido…</div>
+    </section>
+  </main>
+  <Footer />
+</Layout>
+
+<script>
+  import { api, ApiError, type PublicOrder } from '../lib/api';
+  import { escapeHtml, formatMoney, formatWeight } from '../lib/format';
+
+  const root = document.querySelector<HTMLElement>('[data-order]')!;
+  const params = new URLSearchParams(window.location.search);
+  const number = params.get('n') ?? '';
+  const token = params.get('t') ?? '';
+
+  const STATUS: Record<string, { label: string; text: string }> = {
+    pending_payment: { label: 'Pendiente de pago', text: 'Aún no hemos recibido la confirmación del pago.' },
+    awaiting_verification: { label: 'Verificando pago', text: 'Recibimos tu comprobante. Lo verificamos y te confirmamos por correo.' },
+    paid: { label: 'Pagado', text: '¡Gracias! Estamos tostando y preparando tu pedido en La Fortuna.' },
+    preparing: { label: 'En preparación', text: 'Tu café está siendo tostado y empacado.' },
+    shipped: { label: 'Enviado', text: 'Tu pedido va en camino.' },
+    delivered: { label: 'Entregado', text: 'Disfruta tu café.' },
+    cancelled: { label: 'Cancelado', text: 'Este pedido fue cancelado. Escríbenos si tienes dudas.' },
+    refunded: { label: 'Reembolsado', text: 'El pago de este pedido fue reembolsado.' },
+  };
+
+  function render(o: PublicOrder) {
+    const s = STATUS[o.status] ?? { label: o.status, text: '' };
+    const money = (v: number) => formatMoney(v, o.currency);
+    const needsReceipt = o.paymentMethod === 'sinpe' && o.status === 'pending_payment' && o.sinpe;
+
+    root.innerHTML = `
+      <h1 class="text-3xl font-light tracking-tight text-white sm:text-4xl">Pedido ${escapeHtml(o.number)}</h1>
+      <span class="mt-4 inline-flex rounded-full border border-ember/40 bg-ember/10 px-3 py-1 text-[10px] uppercase tracking-[0.35em] text-lava">${escapeHtml(s.label)}</span>
+      <p class="mt-4">${escapeHtml(s.text)}</p>
+
+      ${
+        needsReceipt
+          ? `<div class="mt-8 rounded-sm border border-ember/30 bg-ember/5 p-6">
+              <p class="text-white">Envía <strong>${formatMoney(o.sinpe!.amount, 'CRC')}</strong> por SINPE Móvil al
+              <strong>${escapeHtml(o.sinpe!.phone)}</strong> (${escapeHtml(o.sinpe!.name)}) con el detalle <strong>${escapeHtml(o.sinpe!.reference)}</strong>.</p>
+              <form class="mt-4 grid gap-3" data-receipt-form>
+                <input type="file" name="file" accept="image/jpeg,image/png,image/webp,image/heic,application/pdf" required class="text-sm" />
+                <button class="rounded-sm bg-ember px-4 py-3 text-xs font-semibold uppercase tracking-[0.35em] text-black disabled:opacity-50">Enviar comprobante</button>
+                <p class="text-xs text-lava" data-receipt-status></p>
+              </form>
+            </div>`
+          : ''
+      }
+
+      <div class="mt-10 rounded-sm border border-white/10 bg-white/5 p-6">
+        ${o.items
+          .map(
+            (i) => `<div class="flex justify-between gap-4 py-2">
+              <span>${escapeHtml(i.name)} · ${formatWeight(i.weightG)} · ${escapeHtml(i.grind)} × ${i.qty}</span>
+              <span class="text-white">${money(i.unitPrice * i.qty)}</span>
+            </div>`,
+          )
+          .join('')}
+        <div class="mt-4 flex justify-between border-t border-white/10 pt-4"><span>Envío</span><span>${money(o.shipping)}</span></div>
+        <div class="mt-2 flex justify-between text-white"><span>Total</span><span>${money(o.total)}</span></div>
+      </div>
+      <a href="/productos" class="mt-8 inline-flex text-xs uppercase tracking-[0.35em] text-ember/80 hover:text-lava">Seguir comprando</a>`;
+
+    const receiptForm = root.querySelector<HTMLFormElement>('[data-receipt-form]');
+    receiptForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const file = (receiptForm.elements.namedItem('file') as HTMLInputElement).files?.[0];
+      const statusEl = receiptForm.querySelector<HTMLElement>('[data-receipt-status]')!;
+      if (!file) return;
+      const btn = receiptForm.querySelector('button')!;
+      btn.disabled = true;
+      statusEl.textContent = 'Subiendo…';
+      try {
+        await api.uploadSinpeReceipt(number, token, file);
+        load();
+      } catch (err) {
+        statusEl.textContent = err instanceof ApiError ? err.message : 'No se pudo subir el comprobante.';
+        btn.disabled = false;
+      }
+    });
+  }
+
+  async function load() {
+    if (!number || !token) {
+      root.textContent = 'Enlace de pedido inválido.';
+      return;
+    }
+    try {
+      render(await api.getOrder(number, token));
+    } catch (err) {
+      root.textContent = err instanceof ApiError ? err.message : 'No se pudo cargar el pedido.';
+    }
+  }
+
+  load();
+</script>

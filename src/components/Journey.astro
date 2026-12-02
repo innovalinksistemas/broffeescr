@@ -1,0 +1,65 @@
+---
+import isotipo from '../assets/IsotipoWhite.png';
+
+const steps = [
+  {
+    n: '01',
+    title: 'El grano',
+    text: 'Seleccionamos granos de altura de productores con los que trabajamos de cerca, cuidando el suelo y la cosecha.',
+  },
+  {
+    n: '02',
+    title: 'El tueste',
+    text: 'Tostamos en La Fortuna, en lotes pequeños. Cada perfil se ajusta al origen para sacar lo mejor del grano.',
+  },
+  {
+    n: '03',
+    title: 'El empaque',
+    text: 'Empacamos a mano y despachamos recién tostado, para que el aroma llegue intacto.',
+  },
+  {
+    n: '04',
+    title: 'Compartir',
+    text: 'Un buen café se comparte. Te lo enviamos a todo Costa Rica y al mundo para que lo disfrutes con los tuyos.',
+  },
+];
+---
+
+<section id="el-arte" class="relative bg-roast py-28 text-white">
+  <div class="mx-auto max-w-6xl px-6">
+    <div class="grid items-center gap-12 lg:grid-cols-[1.2fr_1fr]">
+      <div data-reveal>
+        <p class="flex items-center gap-3 text-[11px] uppercase tracking-[0.45em] text-ember">
+          <span class="inline-block h-px w-10 bg-ember"></span> Nuestra historia
+        </p>
+        <h2 class="mt-6 text-5xl font-light leading-[1] tracking-tight sm:text-6xl">
+          Un trato entre amigos, <span class="italic text-crema/60">sellado con café.</span>
+        </h2>
+        <p class="mt-6 max-w-xl text-crema/70">
+          Nuestro sello son dos puños que chocan, el saludo entre amigos. En medio está lo que nos une: el grano. Así
+          entendemos el café: algo que se tuesta con oficio y se disfruta compartido.
+        </p>
+      </div>
+
+      <!-- El sello explicado -->
+      <figure class="rounded-3xl border border-crema/10 bg-espresso/60 p-8" data-reveal>
+        <img src={isotipo.src} alt="Isotipo de Broffees: dos puños chocando con un grano de café en medio" class="mx-auto h-24 w-auto object-contain" loading="lazy" />
+        <figcaption class="mt-8 grid grid-cols-3 gap-4 text-center text-[10px] uppercase tracking-[0.3em] text-crema/60">
+          <span><span class="block font-display text-lg normal-case tracking-normal text-crema">Bro</span>la amistad</span>
+          <span><span class="block font-display text-lg normal-case tracking-normal text-ember">El grano</span>lo que nos une</span>
+          <span><span class="block font-display text-lg normal-case tracking-normal text-crema">Coffees</span>el oficio</span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="mt-20 grid gap-px overflow-hidden rounded-3xl border border-crema/10 bg-crema/10 sm:grid-cols-2 lg:grid-cols-4" data-reveal-stagger>
+      {steps.map((step) => (
+        <article class="bg-roast p-8 transition-colors hover:bg-espresso">
+          <span class="font-display text-6xl font-extralight leading-none text-transparent [-webkit-text-stroke:1px_rgba(224,102,44,0.8)]">{step.n}</span>
+          <h3 class="mt-6 font-display text-2xl">{step.title}</h3>
+          <p class="mt-3 text-sm text-crema/65">{step.text}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

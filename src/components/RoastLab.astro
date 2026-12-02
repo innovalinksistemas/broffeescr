@@ -1,0 +1,267 @@
+---
+import { getProducts, productImage } from '../lib/catalog';
+
+const products = await getProducts();
+const catalog = products.map((p) => ({
+  slug: p.slug,
+  name: p.name,
+  note: p.note,
+  intensity: p.intensity,
+  image: productImage(p),
+  fromUsd: p.variants.length ? Math.min(...p.variants.map((v) => v.priceUsd)) : null,
+}));
+
+const stages = [
+  { at: 0, name: 'Claro', alias: 'Canela', notes: ['Jazmín', 'Limón', 'Té negro'], brew: 'V60 · Chemex', intensity: 'ligero' },
+  { at: 25, name: 'Medio claro', alias: 'City', notes: ['Frutos rojos', 'Miel', 'Cítricos'], brew: 'Aeropress · V60', intensity: 'ligero' },
+  { at: 50, name: 'Medio', alias: 'Full City', notes: ['Caramelo', 'Panela', 'Nuez'], brew: 'Chemex · Prensa francesa', intensity: 'medio' },
+  { at: 75, name: 'Medio oscuro', alias: 'Vienna', notes: ['Cacao', 'Especias', 'Melaza'], brew: 'Espresso · Moka', intensity: 'oscuro' },
+  { at: 100, name: 'Oscuro', alias: 'French', notes: ['Chocolate amargo', 'Ahumado', 'Tierra'], brew: 'Espresso · Prensa francesa', intensity: 'oscuro' },
+];
+---
+
+<section id="laboratorio" class="relative overflow-hidden bg-espresso py-28 text-white" data-roast-lab>
+  <div class="pointer-events-none absolute inset-0" data-heat
+    style="background:radial-gradient(circle at 30% 50%, rgba(224,102,44,0.18), transparent 60%)"></div>
+
+  <div class="relative mx-auto max-w-6xl px-6">
+    <div class="max-w-2xl" data-reveal>
+      <p class="flex items-center gap-3 text-[11px] uppercase tracking-[0.45em] text-ember">
+        <span class="inline-block h-px w-10 bg-ember"></span> Laboratorio de tueste
+      </p>
+      <h2 class="mt-6 text-5xl font-light leading-[1] tracking-tight sm:text-6xl">
+        Sube el fuego. <span class="italic text-crema/60">Descubre tu café.</span>
+      </h2>
+      <p class="mt-6 text-crema/60">
+        Arrastra el control y mira cómo cambia el grano dentro de nuestro tostador: el color, la temperatura y las notas que
+        llegan a tu taza.
+      </p>
+    </div>
+
+    <div class="mt-16 grid items-center gap-16 lg:grid-cols-[1fr_1.1fr]">
+      <!-- Grano + medidor -->
+      <div class="relative mx-auto aspect-square w-full max-w-[440px]" data-reveal>
+        <svg viewBox="0 0 440 440" class="absolute inset-0 h-full w-full" aria-hidden="true">
+          <circle cx="220" cy="220" r="200" fill="none" stroke="rgba(241,228,207,0.08)" stroke-width="2" />
+          <circle cx="220" cy="220" r="200" fill="none" stroke="#e0662c" stroke-width="3" stroke-linecap="round"
+            stroke-dasharray="1257" stroke-dashoffset="1257" transform="rotate(-90 220 220)" data-gauge />
+          {Array.from({ length: 36 }).map((_, i) => (
+            <line x1="220" y1="12" x2="220" y2={i % 3 === 0 ? 28 : 20} stroke="rgba(241,228,207,0.25)" stroke-width="1"
+              transform={`rotate(${i * 10} 220 220)`} />
+          ))}
+        </svg>
+        <div class="absolute inset-[18%] rounded-full blur-3xl transition-colors" data-glow style="background:rgba(224,102,44,0.25)"></div>
+        <svg viewBox="0 0 200 280" class="absolute left-1/2 top-1/2 h-[58%] -translate-x-1/2 -translate-y-1/2 drop-shadow-2xl" data-bean aria-hidden="true">
+          <defs>
+            <radialGradient id="beanShine" cx="35%" cy="30%" r="70%">
+              <stop offset="0" stop-color="#fff" stop-opacity="0.35" />
+              <stop offset="0.5" stop-color="#fff" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <ellipse cx="100" cy="140" rx="86" ry="128" fill="#b98a52" data-bean-fill />
+          <ellipse cx="100" cy="140" rx="86" ry="128" fill="url(#beanShine)" />
+          <path d="M100 16 C58 90 142 190 100 264" fill="none" stroke="rgba(0,0,0,0.55)" stroke-width="9" stroke-linecap="round" />
+        </svg>
+        <div class="pointer-events-none absolute inset-0" data-sparks></div>
+        <div class="absolute inset-x-0 bottom-[6%] text-center">
+          <p class="font-display text-4xl font-light tabular-nums" data-temp>196°C</p>
+          <p class="mt-1 text-[10px] uppercase tracking-[0.4em] text-crema/50" data-time>Tiempo 9:30 min</p>
+        </div>
+      </div>
+
+      <!-- Controles + resultado -->
+      <div data-reveal>
+        <div class="flex items-baseline justify-between gap-4">
+          <h3 class="font-display text-4xl font-light" data-stage-name>Claro</h3>
+          <span class="text-[11px] uppercase tracking-[0.4em] text-crema/50" data-stage-alias>Canela</span>
+        </div>
+
+        <div class="relative mt-8">
+          <input type="range" min="0" max="100" step="1" value="10" class="roast-range w-full" aria-label="Nivel de tueste" data-range />
+          <div class="pointer-events-none absolute -top-6 left-[15%] -translate-x-1/2 text-[9px] uppercase tracking-[0.3em] text-crema/40">1er crack</div>
+          <div class="pointer-events-none absolute -top-6 left-[80%] -translate-x-1/2 text-[9px] uppercase tracking-[0.3em] text-crema/40">2do crack</div>
+        </div>
+        <div class="mt-3 flex justify-between text-[10px] uppercase tracking-[0.3em] text-crema/40">
+          {stages.map((s) => (
+            <button type="button" class="transition-colors hover:text-ember" data-jump={s.at}>{s.name}</button>
+          ))}
+        </div>
+
+        <div class="mt-10 grid gap-6 sm:grid-cols-2">
+          <div>
+            <p class="text-[10px] uppercase tracking-[0.4em] text-crema/50">Notas en taza</p>
+            <ul class="mt-3 flex flex-wrap gap-2" data-notes></ul>
+          </div>
+          <div>
+            <p class="text-[10px] uppercase tracking-[0.4em] text-crema/50">Ideal para</p>
+            <p class="mt-3 text-crema/90" data-brew></p>
+          </div>
+        </div>
+
+        <a href="/productos" class="group mt-10 flex items-center gap-5 rounded-2xl border border-crema/10 bg-roast/80 p-4 transition-colors hover:border-ember/60" data-pick>
+          <img src="" alt="" class="h-20 w-20 rounded-xl object-cover" data-pick-img />
+          <div class="flex-1">
+            <p class="text-[10px] uppercase tracking-[0.4em] text-ember">Te recomendamos</p>
+            <p class="mt-1 font-display text-xl" data-pick-name></p>
+            <p class="text-xs text-crema/50" data-pick-note></p>
+          </div>
+          <span class="text-sm text-crema/70 transition-transform group-hover:translate-x-1" data-pick-price></span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" data-lab-data set:html={JSON.stringify({ catalog, stages })} />
+</section>
+
+<style>
+  .roast-range {
+    appearance: none;
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #b98a52, #6b3f22 50%, #1c0f09);
+    outline: none;
+  }
+  .roast-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #e0662c;
+    border: 4px solid #0d0806;
+    box-shadow: 0 0 0 2px #e0662c, 0 0 24px rgba(224, 102, 44, 0.7);
+    cursor: grab;
+  }
+  .roast-range::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #e0662c;
+    border: 4px solid #0d0806;
+    box-shadow: 0 0 0 2px #e0662c, 0 0 24px rgba(224, 102, 44, 0.7);
+    cursor: grab;
+  }
+  .roast-range:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 4px #f1e4cf;
+  }
+</style>
+
+<script>
+  import { gsap, prefersReducedMotion } from '../lib/motion';
+  import { escapeHtml, formatMoney } from '../lib/format';
+
+  interface Stage { at: number; name: string; alias: string; notes: string[]; brew: string; intensity: string }
+  interface Item { slug: string; name: string; note: string | null; intensity: string; image: string; fromUsd: number | null }
+
+  const root = document.querySelector<HTMLElement>('[data-roast-lab]');
+  if (root) {
+    const { catalog, stages } = JSON.parse(root.querySelector('[data-lab-data]')!.textContent!) as { catalog: Item[]; stages: Stage[] };
+    const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const range = q<HTMLInputElement>('[data-range]');
+    const reduce = prefersReducedMotion();
+
+    // Color del grano: canela → marrón → casi negro
+    const colors = [[185, 138, 82], [107, 63, 34], [28, 15, 9]];
+    const mix = (t: number) => {
+      const [a, b, k] = t < 0.5 ? [colors[0], colors[1], t * 2] : [colors[1], colors[2], (t - 0.5) * 2];
+      return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',')})`;
+    };
+
+    let currentStage = -1;
+    let lastValue = Number(range.value);
+
+    function sparks() {
+      if (reduce) return;
+      const box = q('[data-sparks]');
+      for (let i = 0; i < 14; i++) {
+        const s = document.createElement('span');
+        s.className = 'absolute left-1/2 top-1/2 h-1.5 w-1.5 rounded-full bg-lava';
+        box.appendChild(s);
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 90 + Math.random() * 90;
+        gsap.fromTo(s, { x: 0, y: 0, opacity: 1 }, {
+          x: Math.cos(angle) * dist, y: Math.sin(angle) * dist, opacity: 0, duration: 0.8 + Math.random() * 0.4,
+          ease: 'power2.out', onComplete: () => s.remove(),
+        });
+      }
+      gsap.fromTo(q('[data-bean]'), { rotation: -4 }, { rotation: 0, duration: 0.5, ease: 'elastic.out(1.2, 0.3)' });
+    }
+
+    function renderStage(index: number) {
+      const s = stages[index];
+      q('[data-stage-name]').textContent = s.name;
+      q('[data-stage-alias]').textContent = s.alias;
+      q('[data-brew]').textContent = s.brew;
+      q('[data-notes]').innerHTML = s.notes
+        .map((n) => `<li class="rounded-full border border-crema/15 px-3 py-1 text-xs text-crema/80">${escapeHtml(n)}</li>`)
+        .join('');
+
+      const matches = catalog.filter((p) => p.intensity === s.intensity);
+      // Rotar la recomendación entre los cafés que coinciden según la etapa
+      const pick = matches.length ? matches[index % matches.length] : catalog[0];
+      if (pick) {
+        q<HTMLAnchorElement>('[data-pick]').href = `/productos/${pick.slug}`;
+        const img = q<HTMLImageElement>('[data-pick-img]');
+        img.src = pick.image;
+        img.alt = pick.name;
+        q('[data-pick-name]').textContent = pick.name;
+        q('[data-pick-note]').textContent = pick.note ?? '';
+        q('[data-pick-price]').textContent = pick.fromUsd != null ? `desde ${formatMoney(pick.fromUsd)}` : '';
+      }
+      if (!reduce) gsap.fromTo(
+        Array.from(root!.querySelectorAll('[data-stage-name], [data-notes] li, [data-pick]')),
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.45, stagger: 0.04, ease: 'power2.out', overwrite: true },
+      );
+    }
+
+    function update(value: number) {
+      const t = value / 100;
+      q('[data-bean-fill]').setAttribute('fill', mix(t));
+      q('[data-gauge]').setAttribute('stroke-dashoffset', String(1257 * (1 - t)));
+      const temp = Math.round(196 + 34 * t);
+      const secs = Math.round(570 + 300 * t);
+      q('[data-temp]').textContent = `${temp}°C`;
+      q('[data-time]').textContent = `Tiempo ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} min`;
+      q('[data-glow]').style.background = `rgba(224,102,44,${0.15 + t * 0.4})`;
+      q('[data-heat]').style.background = `radial-gradient(circle at 30% 50%, rgba(224,102,44,${0.1 + t * 0.25}), transparent 60%)`;
+
+      // Chispazo al cruzar el primer (15) o segundo (80) crack
+      for (const crack of [15, 80]) {
+        if ((lastValue < crack && value >= crack) || (lastValue > crack && value <= crack)) sparks();
+      }
+      lastValue = value;
+
+      let index = 0;
+      stages.forEach((s, i) => {
+        if (Math.abs(value - s.at) < Math.abs(value - stages[index].at)) index = i;
+      });
+      if (index !== currentStage) {
+        currentStage = index;
+        renderStage(index);
+      }
+    }
+
+    range.addEventListener('input', () => update(Number(range.value)));
+    root.querySelectorAll<HTMLButtonElement>('[data-jump]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const target = Number(btn.dataset.jump);
+        if (reduce) {
+          range.value = String(target);
+          update(target);
+          return;
+        }
+        const state = { v: Number(range.value) };
+        gsap.to(state, {
+          v: target, duration: 0.9, ease: 'power2.inOut',
+          onUpdate: () => {
+            range.value = String(Math.round(state.v));
+            update(state.v);
+          },
+        });
+      }),
+    );
+
+    update(Number(range.value));
+  }
+</script>

@@ -3,95 +3,41 @@ const aboutImage =
   'https://cdn.arenalcloud.com/arenal-a65b6eb9-29d7-4dec-9784-b1b37ff7dfce-broffess/ChatGPT_Image_25_feb_2026__20_55_49_aeda2f14.png';
 ---
 
-<section class="relative overflow-hidden bg-black text-white">
-  <div class="pointer-events-none absolute inset-0">
-    <div class="absolute right-10 top-24 h-[420px] w-[420px] rounded-full border border-yellow-500/15"></div>
-    <div class="absolute right-48 top-40 h-[220px] w-[220px] rounded-full border border-yellow-500/10"></div>
-    <div class="absolute left-10 bottom-10 h-[260px] w-[260px] rounded-full border border-yellow-500/10"></div>
-    <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(120,80,20,0.18),rgba(0,0,0,0.92)_55%,rgba(0,0,0,1)_75%)]"></div>
-  </div>
-
-  <div class="relative mx-auto grid max-w-6xl grid-cols-1 gap-12 px-6 py-20 lg:grid-cols-[1.1fr_1fr]">
-    <div class="about-image relative">
-      <div class="relative overflow-hidden rounded-sm border border-white/10 bg-black/40">
-        <img
-          src={aboutImage}
-          alt="Tostadora de café artesanal"
-          class="h-full w-full object-cover"
-          loading="lazy"
-        />
+<section class="relative overflow-hidden bg-espresso py-28 text-white">
+  <div class="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-16 px-6 lg:grid-cols-[1.05fr_1fr]">
+    <div class="relative" data-reveal>
+      <div class="relative overflow-hidden rounded-[2rem] border border-crema/10" data-about-frame>
+        <img src={aboutImage} alt="Tostadora de café artesanal" class="h-full w-full object-cover" loading="lazy" />
+        <div class="absolute inset-0 bg-gradient-to-tr from-espresso/70 to-transparent"></div>
       </div>
-      <div class="about-badge absolute -bottom-6 right-6 max-w-[240px] rounded-sm border border-yellow-500/25 bg-black/80 px-5 py-4 text-[11px] uppercase tracking-[0.32em] text-yellow-300">
-        Maestría técnica<br />
-        Tueste de precisión<br />
-        Encuentra la intuición sensorial.
+      <div class="absolute -bottom-8 -right-2 rounded-2xl border border-ember/30 bg-roast/90 px-6 py-5 backdrop-blur sm:right-8">
+        <p class="font-display text-4xl font-light text-ember">Lotes</p>
+        <p class="mt-1 text-[10px] uppercase tracking-[0.35em] text-crema/60">pequeños · tostados a mano</p>
       </div>
     </div>
 
-    <div class="about-content flex flex-col justify-center">
-      <p class="about-kicker text-xs uppercase tracking-[0.4em] text-yellow-400/70">El proceso de tueste</p>
-      <h2 class="about-title mt-4 text-4xl font-light tracking-tight sm:text-5xl">
-        Donde la Ciencia
-        <span class="block">Encuentra su <span class="font-semibold text-yellow-400">Alma</span></span>
+    <div>
+      <p class="flex items-center gap-3 text-[11px] uppercase tracking-[0.45em] text-ember" data-reveal>
+        <span class="inline-block h-px w-10 bg-ember"></span> El proceso de tueste
+      </p>
+      <h2 class="mt-6 text-5xl font-light leading-[1] tracking-tight sm:text-6xl" data-reveal>
+        Donde la ciencia <span class="block italic text-crema/60">encuentra su alma.</span>
       </h2>
-      <p class="about-subtitle mt-6 text-sm text-white/60 sm:text-base">
-        Cada grano vive un viaje transformador. Monitoreamos reacciones termoquímicas con
-        precisión quirúrgica, asegurando que los azúcares y aceites internos alcancen su punto
-        ideal.
+      <p class="mt-8 text-crema/70" data-reveal>
+        Cada grano vive un viaje transformador. Seguimos la temperatura y el tiempo de cada tueste para que los azúcares y
+        aceites del grano lleguen a su punto ideal.
       </p>
 
-      <div class="about-features mt-8 grid gap-8 border-t border-white/10 pt-8 sm:grid-cols-2">
-        <div class="about-feature">
-          <h3 class="text-sm uppercase tracking-[0.3em] text-yellow-400">Origen ético</h3>
-          <p class="mt-3 text-sm text-white/60">
-            Relaciones directas con fincas que priorizan la salud del suelo y la biodiversidad.
-          </p>
+      <div class="mt-10 grid gap-4 sm:grid-cols-2" data-reveal-stagger>
+        <div class="rounded-2xl border border-crema/10 bg-roast/60 p-6 transition-colors hover:border-ember/50">
+          <h3 class="font-display text-xl">Origen ético</h3>
+          <p class="mt-3 text-sm text-crema/60">Relaciones directas con fincas que cuidan el suelo y la biodiversidad.</p>
         </div>
-        <div class="about-feature">
-          <h3 class="text-sm uppercase tracking-[0.3em] text-yellow-400">Perfilado preciso</h3>
-          <p class="mt-3 text-sm text-white/60">
-            Curvas de tueste diseñadas para cada microlote y su terroir único.
-          </p>
+        <div class="rounded-2xl border border-crema/10 bg-roast/60 p-6 transition-colors hover:border-ember/50">
+          <h3 class="font-display text-xl">Perfil preciso</h3>
+          <p class="mt-3 text-sm text-crema/60">Curvas de tueste pensadas para cada lote y su origen.</p>
         </div>
       </div>
-
-      <a
-        href="/productos"
-        class="about-cta mt-10 inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.35em] text-yellow-400 transition-colors hover:text-yellow-300"
-      >
-        Descubre nuestra colección
-        <span class="text-base">→</span>
-      </a>
     </div>
   </div>
 </section>
-
-<script type="module">
-  import gsap from 'gsap';
-
-  const reduceMotion =
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (!reduceMotion) {
-    const elements = [
-      '.about-image',
-      '.about-badge',
-      '.about-kicker',
-      '.about-title',
-      '.about-subtitle',
-      '.about-feature',
-      '.about-cta',
-    ];
-
-    gsap.set(elements, { opacity: 0, y: 18 });
-
-    gsap.to(elements, {
-      opacity: 1,
-      y: 0,
-      duration: 0.9,
-      stagger: 0.08,
-      ease: 'power3.out',
-    });
-  }
-</script>

@@ -4,29 +4,34 @@ import "../../styles/global.css";
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import Layout from '../../layouts/Layout.astro';
-import { products } from '../../data/products';
+import { defaultVariant, getProducts, productImage as imageOf } from '../../lib/catalog';
+import { formatMoney, formatWeight } from '../../lib/format';
+import type { Product } from '../../lib/types';
 
-const productImage =
-  'https://cdn.arenalcloud.com/arenal-a65b6eb9-29d7-4dec-9784-b1b37ff7dfce-broffess/caf_80ec6df8.jpg';
-
-export function getStaticPaths() {
+export async function getStaticPaths() {
+  const products = await getProducts();
   return products.map((product) => ({
     params: { slug: product.slug },
     props: { product },
   }));
 }
 
-const { product } = Astro.props;
-const priceLabel = `$${product.price.toFixed(2)}`;
+const { product } = Astro.props as { product: Product };
+const productImage = imageOf(product);
+const selected = defaultVariant(product);
+const grinds = ['Grano entero', 'Goteo', 'Espresso'];
+const description =
+  product.description ??
+  'Nuestro perfil insignia enfatiza una textura aterciopelada. Este lote presenta un cuerpo denso y un final prolongado con notas de cacao oscuro y caramelo ahumado.';
 ---
 
-<Layout>
+<Layout title={`${product.name} · Broffees`} description={product.description ?? product.note ?? undefined}>
   <Header />
   <main class="bg-black text-white">
     <section class="relative overflow-hidden">
       <div class="pointer-events-none absolute inset-0">
-        <div class="absolute -left-10 top-10 h-[320px] w-[320px] rounded-full border border-yellow-500/10"></div>
-        <div class="absolute right-10 bottom-16 h-[260px] w-[260px] rounded-full border border-yellow-500/10"></div>
+        <div class="absolute -left-10 top-10 h-[320px] w-[320px] rounded-full border border-ember/10"></div>
+        <div class="absolute right-10 bottom-16 h-[260px] w-[260px] rounded-full border border-ember/10"></div>
         <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(140,90,20,0.18),rgba(0,0,0,0.92)_55%,rgba(0,0,0,1)_75%)]"></div>
       </div>
 
@@ -57,8 +62,11 @@ const priceLabel = `$${product.price.toFixed(2)}`;
           </span>
           <h1 class="mt-6 text-4xl font-light tracking-tight sm:text-5xl">{product.name}</h1>
           <div class="mt-5 flex flex-wrap items-center gap-4">
-            <span class="text-2xl font-light">{priceLabel}</span>
-            <div class="flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-yellow-400">
+            <span class="text-2xl font-light" data-price-usd>{selected ? formatMoney(selected.priceUsd, 'USD') : '—'}</span>
+            <span class="text-sm text-white/50" data-price-crc>
+              {selected ? `${formatMoney(selected.priceCrc, 'CRC')} en Costa Rica` : ''}
+            </span>
+            <div class="flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-ember">
               ★★★★★
               <span class="text-white/40">Basado en 38 reseñas</span>
             </div>
@@ -68,14 +76,15 @@ const priceLabel = `$${product.price.toFixed(2)}`;
             <div>
               <p class="text-xs uppercase tracking-[0.35em] text-white/50">Selección de molienda</p>
               <div class="mt-3 flex flex-wrap gap-2" data-grind>
-                {['Grano entero', 'Goteo', 'Espresso'].map((item, index) => (
+                {grinds.map((item, index) => (
                   <button
                     class={`rounded-sm border px-4 py-2 text-xs uppercase tracking-[0.3em] transition-colors ${
                       index === 0
-                        ? 'border-yellow-400/60 bg-yellow-400/15 text-yellow-300'
+                        ? 'border-ember/60 bg-ember/15 text-lava'
                         : 'border-white/15 text-white/70 hover:border-white/40'
                     }`}
                     type="button"
+                    data-value={item}
                   >
                     {item}
                   </button>
@@ -85,16 +94,22 @@ const priceLabel = `$${product.price.toFixed(2)}`;
             <div>
               <p class="text-xs uppercase tracking-[0.35em] text-white/50">Peso del paquete</p>
               <div class="mt-3 flex flex-wrap gap-2" data-weight>
-                {['250g', '500g', '1kg'].map((item, index) => (
+                {product.variants.map((variant) => (
                   <button
-                    class={`rounded-sm border px-4 py-2 text-xs uppercase tracking-[0.3em] transition-colors ${
-                      index === 1
-                        ? 'border-yellow-400/60 bg-yellow-400/15 text-yellow-300'
+                    class={`rounded-sm border px-4 py-2 text-xs uppercase tracking-[0.3em] transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                      variant.sku === selected?.sku
+                        ? 'border-ember/60 bg-ember/15 text-lava'
                         : 'border-white/15 text-white/70 hover:border-white/40'
                     }`}
                     type="button"
+                    disabled={!variant.inStock}
+                    title={variant.inStock ? undefined : 'Agotado'}
+                    data-sku={variant.sku}
+                    data-weight-g={variant.weightG}
+                    data-price-usd={variant.priceUsd}
+                    data-price-crc={variant.priceCrc}
                   >
-                    {item}
+                    {formatWeight(variant.weightG)}
                   </button>
                 ))}
               </div>
@@ -108,17 +123,17 @@ const priceLabel = `$${product.price.toFixed(2)}`;
               <button class="px-4 py-2 text-sm text-white/70" type="button" data-qty-inc>+</button>
             </div>
             <button
-              class="rounded-sm bg-yellow-400 px-6 py-3 text-xs font-semibold uppercase tracking-[0.35em] text-black"
+              class="rounded-sm bg-ember px-6 py-3 text-xs font-semibold uppercase tracking-[0.35em] text-black disabled:opacity-40"
               type="button"
               data-add-to-cart
-              data-product-id={product.slug}
+              data-product-slug={product.slug}
               data-product-name={product.name}
-              data-product-price={product.price}
               data-product-image={productImage}
+              disabled={!selected?.inStock}
             >
-              Reservar este tueste
+              {selected?.inStock ? 'Agregar al carrito' : 'Agotado'}
             </button>
-            <span class="text-xs uppercase tracking-[0.35em] text-yellow-400/80" data-cart-status></span>
+            <span class="text-xs uppercase tracking-[0.35em] text-ember/80" data-cart-status></span>
           </div>
         </div>
       </div>
@@ -128,10 +143,7 @@ const priceLabel = `$${product.price.toFixed(2)}`;
       <div class="mx-auto grid max-w-6xl gap-10 px-6 py-16 lg:grid-cols-[1.2fr_1fr]">
         <div>
           <h2 class="text-2xl font-light">Textura y perfil de tueste</h2>
-          <p class="mt-4 text-sm text-white/60">
-            Nuestro perfil insignia enfatiza una textura aterciopelada. Este lote presenta un cuerpo
-            denso y un final prolongado con notas de cacao oscuro y caramelo ahumado.
-          </p>
+          <p class="mt-4 text-sm text-white/60">{description}</p>
           <div class="mt-8 grid gap-6 sm:grid-cols-3">
             {['Cuerpo pleno', 'Acidez baja', 'Notas ahumadas'].map((item) => (
               <div class="rounded-sm border border-white/10 bg-white/5 px-4 py-4 text-xs uppercase tracking-[0.3em] text-white/70">
@@ -141,8 +153,8 @@ const priceLabel = `$${product.price.toFixed(2)}`;
           </div>
         </div>
         <div class="rounded-sm border border-white/10 bg-white/5 p-6">
-          <p class="text-xs uppercase tracking-[0.35em] text-yellow-400">Curva de tueste</p>
-          <div class="mt-6 h-40 rounded-sm border border-white/10 bg-gradient-to-br from-black via-black/80 to-yellow-500/10"></div>
+          <p class="text-xs uppercase tracking-[0.35em] text-ember">Curva de tueste</p>
+          <div class="mt-6 h-40 rounded-sm border border-white/10 bg-gradient-to-br from-black via-black/80 to-ember/10"></div>
           <div class="mt-6 grid grid-cols-2 gap-4 text-xs uppercase tracking-[0.3em] text-white/60">
             <div>
               <p class="text-white/40">Tiempo total</p>
@@ -160,7 +172,7 @@ const priceLabel = `$${product.price.toFixed(2)}`;
     <section class="border-t border-white/10 bg-black">
       <div class="mx-auto grid max-w-6xl gap-10 px-6 py-16 lg:grid-cols-2">
         <div class="rounded-sm border border-white/10 bg-white/5 p-6">
-          <p class="text-xs uppercase tracking-[0.35em] text-yellow-400">Preparación recomendada</p>
+          <p class="text-xs uppercase tracking-[0.35em] text-ember">Preparación recomendada</p>
           <div class="mt-6 space-y-6 text-sm text-white/60">
             <div>
               <p class="text-white/80">V60 Pour Over</p>
@@ -177,12 +189,12 @@ const priceLabel = `$${product.price.toFixed(2)}`;
           </div>
         </div>
         <div class="rounded-sm border border-white/10 bg-white/5 p-6">
-          <p class="text-xs uppercase tracking-[0.35em] text-yellow-400">Notas & reseñas</p>
+          <p class="text-xs uppercase tracking-[0.35em] text-ember">Notas & reseñas</p>
           <div class="mt-6 space-y-5 text-sm text-white/60">
-            <div class="border-l border-yellow-400/40 pl-4">
+            <div class="border-l border-ember/40 pl-4">
               “Una textura sedosa y un golpe de cacao en cada sorbo. Perfecto para tardes lentas.”
             </div>
-            <div class="border-l border-yellow-400/40 pl-4">
+            <div class="border-l border-ember/40 pl-4">
               “Equilibrio impecable entre amargor y dulzor, con un aroma tostado persistente.”
             </div>
           </div>
@@ -196,91 +208,74 @@ const priceLabel = `$${product.price.toFixed(2)}`;
   <Footer />
 </Layout>
 
-<script type="module">
-  const grindGroup = document.querySelector('[data-grind]');
-  const weightGroup = document.querySelector('[data-weight]');
-  const qtyEl = document.querySelector('[data-qty]');
+<script>
+  import { addItem } from '../../lib/cart';
+  import { formatMoney } from '../../lib/format';
+
+  const grindGroup = document.querySelector<HTMLElement>('[data-grind]');
+  const weightGroup = document.querySelector<HTMLElement>('[data-weight]');
+  const qtyEl = document.querySelector<HTMLElement>('[data-qty]');
   const decBtn = document.querySelector('[data-qty-dec]');
   const incBtn = document.querySelector('[data-qty-inc]');
-  const addBtn = document.querySelector('[data-add-to-cart]');
-  const statusEl = document.querySelector('[data-cart-status]');
+  const addBtn = document.querySelector<HTMLButtonElement>('[data-add-to-cart]');
+  const statusEl = document.querySelector<HTMLElement>('[data-cart-status]');
+  const priceUsdEl = document.querySelector<HTMLElement>('[data-price-usd]');
+  const priceCrcEl = document.querySelector<HTMLElement>('[data-price-crc]');
 
-  const setActive = (group, target) => {
+  const activeButton = (group: HTMLElement | null) =>
+    group?.querySelector<HTMLButtonElement>('button.border-ember\\/60') ?? null;
+
+  const setActive = (group: HTMLElement | null, target: HTMLButtonElement) => {
     if (!group) return;
     const buttons = Array.from(group.querySelectorAll('button'));
     buttons.forEach((btn) => {
-      btn.classList.remove('border-yellow-400/60', 'bg-yellow-400/15', 'text-yellow-300');
+      btn.classList.remove('border-ember/60', 'bg-ember/15', 'text-lava');
       btn.classList.add('border-white/15', 'text-white/70');
     });
-    target.classList.add('border-yellow-400/60', 'bg-yellow-400/15', 'text-yellow-300');
+    target.classList.add('border-ember/60', 'bg-ember/15', 'text-lava');
     target.classList.remove('border-white/15', 'text-white/70');
   };
 
-  const getActiveText = (group) => {
-    const active = group?.querySelector('.border-yellow-400\\/60');
-    return active ? active.textContent?.trim() : '';
-  };
+  const clickedButton = (event: Event) =>
+    (event.target as HTMLElement).closest<HTMLButtonElement>('button:not([disabled])');
 
   grindGroup?.addEventListener('click', (event) => {
-    const target = event.target.closest('button');
+    const target = clickedButton(event);
     if (target) setActive(grindGroup, target);
   });
 
   weightGroup?.addEventListener('click', (event) => {
-    const target = event.target.closest('button');
-    if (target) setActive(weightGroup, target);
+    const target = clickedButton(event);
+    if (!target) return;
+    setActive(weightGroup, target);
+    if (priceUsdEl) priceUsdEl.textContent = formatMoney(Number(target.dataset.priceUsd), 'USD');
+    if (priceCrcEl) priceCrcEl.textContent = `${formatMoney(Number(target.dataset.priceCrc), 'CRC')} en Costa Rica`;
   });
 
-  const updateQty = (delta) => {
+  const updateQty = (delta: number) => {
     if (!qtyEl) return;
     const current = Number(qtyEl.textContent || 1);
-    const next = Math.max(1, current + delta);
-    qtyEl.textContent = String(next);
+    qtyEl.textContent = String(Math.min(50, Math.max(1, current + delta)));
   };
 
   decBtn?.addEventListener('click', () => updateQty(-1));
   incBtn?.addEventListener('click', () => updateQty(1));
 
-  const readCart = () => {
-    try {
-      return JSON.parse(localStorage.getItem('broffees_cart') || '[]');
-    } catch {
-      return [];
-    }
-  };
-
-  const writeCart = (items) => {
-    localStorage.setItem('broffees_cart', JSON.stringify(items));
-    window.dispatchEvent(new CustomEvent('cart:updated'));
-  };
-
   addBtn?.addEventListener('click', () => {
-    const qty = Number(qtyEl?.textContent || 1);
-    const grind = getActiveText(grindGroup) || 'Grano entero';
-    const weight = getActiveText(weightGroup) || '500g';
+    const variantBtn = activeButton(weightGroup);
+    if (!variantBtn || variantBtn.disabled) return;
 
-    const item = {
-      id: addBtn.dataset.productId || '',
-      name: addBtn.dataset.productName || '',
-      price: Number(addBtn.dataset.productPrice || 0),
-      qty,
-      grind,
-      weight,
-      image: addBtn.dataset.productImage || '',
-    };
-
-    const cart = readCart();
-    const match = cart.find(
-      (entry) => entry.id === item.id && entry.grind === item.grind && entry.weight === item.weight
-    );
-
-    if (match) {
-      match.qty += item.qty;
-    } else {
-      cart.push(item);
-    }
-
-    writeCart(cart);
+    addItem({
+      sku: variantBtn.dataset.sku ?? '',
+      slug: addBtn.dataset.productSlug ?? '',
+      name: addBtn.dataset.productName ?? '',
+      image: addBtn.dataset.productImage ?? '',
+      weightG: Number(variantBtn.dataset.weightG),
+      priceUsd: Number(variantBtn.dataset.priceUsd),
+      priceCrc: Number(variantBtn.dataset.priceCrc),
+      grind: activeButton(grindGroup)?.dataset.value ?? 'Grano entero',
+      qty: Number(qtyEl?.textContent || 1),
+    });
 
     if (statusEl) {
       statusEl.textContent = 'Agregado al carrito';

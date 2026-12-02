@@ -1,87 +1,61 @@
 ---
 import isotipo from '../assets/IsotipoWhite.png';
+import logo from '../assets/BroffeesWhite.png';
 
 const exploreLinks = [
-  { label: 'Tuestes actuales', href: '/productos' },
-  { label: 'Suscripciones', href: '#suscripciones' },
-  { label: 'Alianzas mayoristas', href: '#mayoreo' },
-  { label: 'Guías de preparación', href: '#guias' },
-];
-
-const serviceLinks = [
-  { label: 'Cuenta', href: '#cuenta' },
-  { label: 'Logística', href: '#logistica' },
-  { label: 'Concierge', href: '#concierge' },
-  { label: 'Preguntas frecuentes', href: '#faq' },
+  { label: 'Tienda', href: '/productos' },
+  { label: 'Encuentra tu tueste', href: '/#laboratorio' },
+  { label: 'Del volcán a tu taza', href: '/#el-arte' },
+  { label: 'Carrito', href: '/carrito' },
 ];
 ---
 
-<footer class="bg-black text-white">
-  <div class="mx-auto max-w-6xl px-6 pb-10 pt-16">
-    <div class="grid gap-10 lg:grid-cols-[1.2fr_1fr_1fr_1.2fr]">
+<footer id="contacto" class="relative overflow-hidden border-t border-crema/10 bg-roast text-white">
+  <div class="mx-auto max-w-6xl px-6 pb-10 pt-20">
+    <div class="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
       <div>
-        <img src={isotipo.src} alt="Broffees" class="h-10 w-10 object-contain" loading="lazy" />
-        <p class="mt-5 text-sm text-white/60">
-          Elevamos el estándar del café moderno con diseño minimalista y excelencia técnica.
+        <img src={isotipo.src} alt="Broffees" class="h-10 w-auto object-contain" loading="lazy" />
+        <p class="mt-5 max-w-xs text-sm text-crema/60">
+          Café de especialidad tostado en pequeños lotes en La Fortuna, Costa Rica. Hecho entre amigos, para compartir.
         </p>
       </div>
 
       <div>
-        <p class="text-xs uppercase tracking-[0.35em] text-white/50">Explorar</p>
-        <ul class="mt-4 space-y-3 text-sm text-white/70">
+        <p class="text-[10px] uppercase tracking-[0.4em] text-ember">Explorar</p>
+        <ul class="mt-5 space-y-3 text-sm text-crema/70">
           {exploreLinks.map((item) => (
-            <li>
-              <a href={item.href} class="transition-colors hover:text-white">
-                {item.label}
-              </a>
-            </li>
+            <li><a href={item.href} class="transition-colors hover:text-crema">{item.label}</a></li>
           ))}
         </ul>
       </div>
 
       <div>
-        <p class="text-xs uppercase tracking-[0.35em] text-white/50">Servicios</p>
-        <ul class="mt-4 space-y-3 text-sm text-white/70">
-          {serviceLinks.map((item) => (
-            <li>
-              <a href={item.href} class="transition-colors hover:text-white">
-                {item.label}
-              </a>
-            </li>
-          ))}
+        <p class="text-[10px] uppercase tracking-[0.4em] text-ember">Envíos y pagos</p>
+        <ul class="mt-5 space-y-3 text-sm text-crema/70">
+          <li>Todo Costa Rica · SINPE Móvil</li>
+          <li>Internacional · PayPal o tarjeta</li>
+          <li>La Fortuna, San Carlos, Costa Rica</li>
         </ul>
       </div>
 
       <div>
-        <p class="text-xs uppercase tracking-[0.35em] text-white/50">Newsletter</p>
-        <p class="mt-4 text-sm text-white/60">
-          Únete a nuestro círculo íntimo para acceso exclusivo a microlotes.
-        </p>
-        <form class="mt-6 flex items-center gap-3 border-b border-white/15 pb-2">
-          <input
-            type="email"
-            name="email"
-            placeholder="Tu correo electrónico"
-            class="w-full bg-transparent text-sm text-white/80 placeholder:text-white/40 focus:outline-none"
-          />
-          <button
-            type="submit"
-            aria-label="Suscribirme"
-            class="text-lg text-white/70 transition-colors hover:text-white"
-          >
-            →
-          </button>
+        <p class="text-[10px] uppercase tracking-[0.4em] text-ember">Newsletter</p>
+        <p class="mt-5 text-sm text-crema/60">Únete para enterarte primero de cada nuevo lote.</p>
+        <form class="mt-6 flex items-center gap-3 border-b border-crema/15 pb-2 focus-within:border-ember">
+          <input type="email" name="email" placeholder="Tu correo electrónico" class="w-full bg-transparent text-sm text-crema/80 placeholder:text-crema/40 focus:outline-none" />
+          <button type="submit" aria-label="Suscribirme" class="text-lg text-crema/70 transition-colors hover:text-ember">→</button>
         </form>
       </div>
     </div>
 
-    <div class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs uppercase tracking-[0.35em] text-white/40">
-      <span>© 2026 Broffees Coffee Company. Definido por la calidad.</span>
-      <div class="flex items-center gap-6">
-        <a href="https://instagram.com" class="transition-colors hover:text-white">
-          Instagram
-        </a>
-      </div>
+    <div class="mt-20 flex flex-col items-center text-center">
+      <img src={logo.src} alt="Broffees Coffee Company" class="h-28 w-auto object-contain opacity-90 sm:h-36" loading="lazy" />
+      <p class="mt-6 font-display text-lg italic text-crema/60">Tostado con oficio, hecho para compartir.</p>
+    </div>
+
+    <div class="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-crema/10 pt-6 text-[10px] uppercase tracking-[0.35em] text-crema/40">
+      <span>© {new Date().getFullYear()} Broffees · La Fortuna, Costa Rica</span>
+      <a href="https://instagram.com" class="transition-colors hover:text-crema" rel="noopener" target="_blank">Instagram</a>
     </div>
   </div>
 </footer>

@@ -4,15 +4,32 @@ import "../styles/global.css";
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Layout from '../layouts/Layout.astro';
+
+const provinces = ['San José', 'Alajuela', 'Cartago', 'Heredia', 'Guanacaste', 'Puntarenas', 'Limón'];
+
+const countries = [
+  ['US', 'Estados Unidos'], ['CA', 'Canadá'], ['MX', 'México'], ['PA', 'Panamá'], ['NI', 'Nicaragua'],
+  ['HN', 'Honduras'], ['SV', 'El Salvador'], ['GT', 'Guatemala'], ['BZ', 'Belice'], ['DO', 'República Dominicana'],
+  ['PR', 'Puerto Rico'], ['CO', 'Colombia'], ['EC', 'Ecuador'], ['PE', 'Perú'], ['CL', 'Chile'], ['AR', 'Argentina'],
+  ['UY', 'Uruguay'], ['BR', 'Brasil'], ['ES', 'España'], ['PT', 'Portugal'], ['FR', 'Francia'], ['DE', 'Alemania'],
+  ['IT', 'Italia'], ['NL', 'Países Bajos'], ['BE', 'Bélgica'], ['GB', 'Reino Unido'], ['IE', 'Irlanda'],
+  ['CH', 'Suiza'], ['AT', 'Austria'], ['SE', 'Suecia'], ['DK', 'Dinamarca'], ['NO', 'Noruega'], ['FI', 'Finlandia'],
+  ['PL', 'Polonia'], ['JP', 'Japón'], ['KR', 'Corea del Sur'], ['AU', 'Australia'], ['NZ', 'Nueva Zelanda'],
+];
+
+const input =
+  'w-full rounded-sm border border-white/15 bg-black/60 px-4 py-3 text-sm text-white/80 placeholder:text-white/40 focus:border-ember/60 focus:outline-none';
+const toggle =
+  'rounded-sm border px-4 py-3 text-left text-xs uppercase tracking-[0.3em] transition-colors border-white/15 text-white/70 hover:border-white/40 aria-pressed:border-ember/60 aria-pressed:bg-ember/15 aria-pressed:text-lava';
 ---
 
-<Layout>
+<Layout title="Carrito · Broffees">
   <Header />
   <main class="bg-black text-white">
     <section class="relative overflow-hidden">
       <div class="pointer-events-none absolute inset-0">
-        <div class="absolute left-10 top-16 h-[240px] w-[240px] rounded-full border border-yellow-500/10"></div>
-        <div class="absolute right-10 bottom-12 h-[200px] w-[200px] rounded-full border border-yellow-500/10"></div>
+        <div class="absolute left-10 top-16 h-[240px] w-[240px] rounded-full border border-ember/10"></div>
+        <div class="absolute right-10 bottom-12 h-[200px] w-[200px] rounded-full border border-ember/10"></div>
         <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(140,90,20,0.18),rgba(0,0,0,0.92)_55%,rgba(0,0,0,1)_75%)]"></div>
       </div>
 
@@ -24,69 +41,116 @@ import Layout from '../layouts/Layout.astro';
           <div class="space-y-6">
             <div class="space-y-4" data-cart-list></div>
 
-            <div class="rounded-sm border border-white/10 bg-white/5 p-6">
+            <div class="rounded-sm border border-white/10 bg-white/5 p-6" data-checkout-card>
               <h2 class="text-lg font-light">Finalizar pedido</h2>
-              <p class="mt-2 text-sm text-white/60">
-                Completa tus datos y confirmaremos tu solicitud.
-              </p>
-              <form class="mt-6 grid gap-4" data-checkout>
-                <input
-                  type="text"
-                  name="nombre"
-                  placeholder="Nombre completo"
-                  required
-                  class="w-full rounded-sm border border-white/15 bg-black/60 px-4 py-3 text-sm text-white/80 placeholder:text-white/40 focus:outline-none"
-                />
-                <input
-                  type="email"
-                  name="email"
-                  placeholder="Correo electrónico"
-                  required
-                  class="w-full rounded-sm border border-white/15 bg-black/60 px-4 py-3 text-sm text-white/80 placeholder:text-white/40 focus:outline-none"
-                />
-                <input
-                  type="text"
-                  name="direccion"
-                  placeholder="Dirección de entrega"
-                  required
-                  class="w-full rounded-sm border border-white/15 bg-black/60 px-4 py-3 text-sm text-white/80 placeholder:text-white/40 focus:outline-none"
-                />
-                <textarea
-                  name="nota"
-                  rows="3"
-                  placeholder="Notas para el pedido (opcional)"
-                  class="w-full rounded-sm border border-white/15 bg-black/60 px-4 py-3 text-sm text-white/80 placeholder:text-white/40 focus:outline-none"
-                ></textarea>
-                <button
-                  type="submit"
-                  class="rounded-sm bg-yellow-400 px-4 py-3 text-xs font-semibold uppercase tracking-[0.35em] text-black"
-                >
-                  Confirmar solicitud
+
+              <form class="mt-6 grid gap-4" data-checkout novalidate>
+                <div>
+                  <p class="text-xs uppercase tracking-[0.35em] text-white/50">¿A dónde enviamos?</p>
+                  <div class="mt-3 grid gap-2 sm:grid-cols-2">
+                    <button type="button" class={toggle} data-market="national" aria-pressed="true">
+                      Costa Rica
+                      <span class="mt-1 block text-[10px] normal-case tracking-normal text-white/50">Colones · SINPE Móvil</span>
+                    </button>
+                    <button type="button" class={toggle} data-market="international" aria-pressed="false">
+                      Internacional
+                      <span class="mt-1 block text-[10px] normal-case tracking-normal text-white/50">USD · PayPal o tarjeta</span>
+                    </button>
+                  </div>
+                </div>
+
+                <input type="text" name="name" placeholder="Nombre completo" required minlength="2" autocomplete="name" class={input} />
+                <div class="grid gap-4 sm:grid-cols-2">
+                  <input type="email" name="email" placeholder="Correo electrónico" required autocomplete="email" class={input} />
+                  <input type="tel" name="phone" placeholder="Teléfono / WhatsApp" required minlength="6" autocomplete="tel" class={input} />
+                </div>
+
+                <fieldset class="grid gap-4" data-fields="national">
+                  <div class="grid gap-4 sm:grid-cols-3">
+                    <select name="state" required class={input}>
+                      <option value="">Provincia</option>
+                      {provinces.map((p) => <option value={p}>{p}</option>)}
+                    </select>
+                    <input type="text" name="city" placeholder="Cantón" required class={input} />
+                    <input type="text" name="line2" placeholder="Distrito" required class={input} />
+                  </div>
+                  <input type="text" name="line1" placeholder="Otras señas (dirección exacta)" required minlength="3" class={input} />
+                </fieldset>
+
+                <fieldset class="hidden gap-4" data-fields="international" disabled>
+                  <select name="country" required class={input} data-country>
+                    <option value="">País</option>
+                    {countries.map(([code, label]) => <option value={code}>{label}</option>)}
+                  </select>
+                  <input type="text" name="line1" placeholder="Dirección (calle y número)" required minlength="3" autocomplete="address-line1" class={input} />
+                  <input type="text" name="line2" placeholder="Apartamento, suite (opcional)" autocomplete="address-line2" class={input} />
+                  <div class="grid gap-4 sm:grid-cols-3">
+                    <input type="text" name="city" placeholder="Ciudad" required autocomplete="address-level2" class={input} />
+                    <input type="text" name="state" placeholder="Estado / Provincia" required autocomplete="address-level1" class={input} />
+                    <input type="text" name="postalCode" placeholder="Código postal" autocomplete="postal-code" class={input} />
+                  </div>
+                </fieldset>
+
+                <textarea name="note" rows="3" maxlength="1000" placeholder="Notas para el pedido (opcional)" class={input}></textarea>
+
+                <div data-pay="national">
+                  <button
+                    type="submit"
+                    class="w-full rounded-sm bg-ember px-4 py-3 text-xs font-semibold uppercase tracking-[0.35em] text-black disabled:opacity-50"
+                    data-sinpe-submit
+                  >
+                    Pagar con SINPE Móvil
+                  </button>
+                  <p class="mt-2 text-xs text-white/50">Generamos tu pedido y te damos el número SINPE y el monto exacto.</p>
+                </div>
+
+                <div class="hidden" data-pay="international">
+                  <div data-paypal-buttons class="min-h-[50px]"></div>
+                  <p class="mt-2 text-xs text-white/50">Pago seguro con PayPal o tarjeta de crédito/débito, en dólares (USD).</p>
+                </div>
+
+                <p class="text-xs uppercase tracking-[0.25em] text-ember/90" role="status" data-checkout-status></p>
+              </form>
+            </div>
+
+            <div class="hidden rounded-sm border border-ember/30 bg-ember/5 p-6" data-sinpe-panel>
+              <p class="text-xs uppercase tracking-[0.35em] text-ember">Pedido <span data-sinpe-number></span> creado</p>
+              <h2 class="mt-3 text-lg font-light">Completa tu pago por SINPE Móvil</h2>
+              <ol class="mt-4 list-decimal space-y-2 pl-5 text-sm text-white/70">
+                <li>Envía <strong class="text-white" data-sinpe-amount></strong> al <strong class="text-white" data-sinpe-phone></strong> (<span data-sinpe-name></span>).</li>
+                <li>En el detalle escribe <strong class="text-white" data-sinpe-ref></strong>.</li>
+                <li>Sube aquí la captura del comprobante.</li>
+              </ol>
+              <form class="mt-6 grid gap-3" data-receipt-form>
+                <input type="file" name="file" accept="image/jpeg,image/png,image/webp,image/heic,application/pdf" required class="text-sm text-white/70 file:mr-4 file:rounded-sm file:border-0 file:bg-white/10 file:px-4 file:py-2 file:text-xs file:uppercase file:tracking-[0.25em] file:text-white" />
+                <button type="submit" class="rounded-sm bg-ember px-4 py-3 text-xs font-semibold uppercase tracking-[0.35em] text-black disabled:opacity-50">
+                  Enviar comprobante
                 </button>
-                <p class="text-xs uppercase tracking-[0.35em] text-yellow-400/80" data-checkout-status></p>
+                <a href="#" class="text-center text-xs uppercase tracking-[0.3em] text-white/50 hover:text-white" data-sinpe-later>
+                  Lo envío después
+                </a>
+                <p class="text-xs uppercase tracking-[0.25em] text-ember/90" role="status" data-receipt-status></p>
               </form>
             </div>
           </div>
 
-          <div class="rounded-sm border border-white/10 bg-white/5 p-6">
+          <div class="h-fit rounded-sm border border-white/10 bg-white/5 p-6">
             <p class="text-xs uppercase tracking-[0.35em] text-white/50">Resumen</p>
             <div class="mt-6 space-y-3 text-sm text-white/60">
               <div class="flex items-center justify-between">
                 <span>Subtotal</span>
-                <span data-subtotal>$0.00</span>
+                <span data-subtotal>—</span>
               </div>
               <div class="flex items-center justify-between">
-                <span>Envío</span>
-                <span>$0.00</span>
+                <span>Envío <span class="text-white/40" data-zone></span></span>
+                <span data-shipping>—</span>
               </div>
               <div class="flex items-center justify-between border-t border-white/10 pt-4 text-white">
                 <span>Total</span>
-                <span data-total>$0.00</span>
+                <span data-total>—</span>
               </div>
             </div>
-            <button class="mt-6 w-full rounded-sm bg-yellow-400 px-4 py-3 text-xs font-semibold uppercase tracking-[0.35em] text-black">
-              Continuar con el pedido
-            </button>
+            <p class="mt-4 text-xs text-red-300" data-quote-error></p>
           </div>
         </div>
       </div>
@@ -95,107 +159,283 @@ import Layout from '../layouts/Layout.astro';
   <Footer />
 </Layout>
 
-<script type="module">
-  const listEl = document.querySelector('[data-cart-list]');
-  const subtotalEl = document.querySelector('[data-subtotal]');
-  const totalEl = document.querySelector('[data-total]');
-  const checkoutForm = document.querySelector('[data-checkout]');
-  const checkoutStatus = document.querySelector('[data-checkout-status]');
+<script>
+  import { CART_EVENT, cartPayload, clearCart, readCart, removeItem, updateQty } from '../lib/cart';
+  import { api, ApiError, type Customer } from '../lib/api';
+  import { escapeHtml, formatMoney, formatWeight } from '../lib/format';
+  import type { Currency } from '../lib/types';
 
-  const readCart = () => {
-    try {
-      return JSON.parse(localStorage.getItem('broffees_cart') || '[]');
-    } catch {
-      return [];
-    }
-  };
+  type Market = 'national' | 'international';
 
-  const writeCart = (items) => {
-    localStorage.setItem('broffees_cart', JSON.stringify(items));
-    window.dispatchEvent(new CustomEvent('cart:updated'));
-  };
+  const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(sel);
+  const listEl = $('[data-cart-list]')!;
+  const form = $<HTMLFormElement>('[data-checkout]')!;
+  const statusEl = $('[data-checkout-status]')!;
+  const quoteErrorEl = $('[data-quote-error]')!;
+  const countrySelect = $<HTMLSelectElement>('[data-country]')!;
+  const sinpeSubmit = $<HTMLButtonElement>('[data-sinpe-submit]')!;
+  const paypalContainer = $('[data-paypal-buttons]')!;
 
-  const formatMoney = (value) => `$${value.toFixed(2)}`;
+  let market: Market = 'national';
+  const currency = (): Currency => (market === 'national' ? 'CRC' : 'USD');
+  const country = () => (market === 'national' ? 'CR' : countrySelect.value);
+  const orderUrl = (n: string, t: string) => `/pedido?n=${encodeURIComponent(n)}&t=${encodeURIComponent(t)}`;
+  const setStatus = (msg: string) => (statusEl.textContent = msg);
+  const errorMessage = (err: unknown) => (err instanceof ApiError ? err.message : 'Ocurrió un error inesperado.');
 
-  const renderCart = () => {
+  // ------------------------------------------------------------------ Carrito
+  function renderCart() {
     const cart = readCart();
+    $('[data-checkout-card]')!.classList.toggle('hidden', cart.length === 0);
 
-    if (!listEl) return;
     if (cart.length === 0) {
       listEl.innerHTML = `
         <div class="rounded-sm border border-white/10 bg-white/5 p-6 text-sm text-white/60">
-          Tu carrito está vacío.
-        </div>
-      `;
-      if (subtotalEl) subtotalEl.textContent = '$0.00';
-      if (totalEl) totalEl.textContent = '$0.00';
+          Tu carrito está vacío. <a href="/productos" class="text-ember hover:text-lava">Ver tuestes</a>
+        </div>`;
       return;
     }
 
-    let subtotal = 0;
-    listEl.innerHTML = '';
+    listEl.innerHTML = cart
+      .map((item, index) => {
+        const unit = market === 'national' ? item.priceCrc : item.priceUsd;
+        return `
+        <div class="flex flex-wrap items-center gap-4 rounded-sm border border-white/10 bg-white/5 p-4">
+          <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" class="h-20 w-20 rounded-sm object-cover" />
+          <div class="flex-1">
+            <h2 class="text-base font-light text-white">${escapeHtml(item.name)}</h2>
+            <p class="mt-1 text-xs uppercase tracking-[0.3em] text-white/50">${escapeHtml(item.grind)} · ${formatWeight(item.weightG)}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="h-8 w-8 rounded-sm border border-white/15 text-white/70" data-action="dec" data-index="${index}" aria-label="Quitar uno">-</button>
+            <span class="min-w-[24px] text-center text-sm">${item.qty}</span>
+            <button class="h-8 w-8 rounded-sm border border-white/15 text-white/70" data-action="inc" data-index="${index}" aria-label="Agregar uno">+</button>
+          </div>
+          <div class="text-sm text-white">${formatMoney(unit * item.qty, currency())}</div>
+          <button class="text-xs uppercase tracking-[0.3em] text-white/40 hover:text-white" data-action="remove" data-index="${index}">Eliminar</button>
+        </div>`;
+      })
+      .join('');
+  }
 
-    cart.forEach((item, index) => {
-      const lineTotal = item.price * item.qty;
-      subtotal += lineTotal;
-
-      const card = document.createElement('div');
-      card.className = 'flex flex-wrap items-center gap-4 rounded-sm border border-white/10 bg-white/5 p-4';
-      card.innerHTML = `
-        <img src="${item.image}" alt="${item.name}" class="h-20 w-20 rounded-sm object-cover" />
-        <div class="flex-1">
-          <h2 class="text-base font-light text-white">${item.name}</h2>
-          <p class="mt-1 text-xs uppercase tracking-[0.3em] text-white/50">${item.grind} · ${item.weight}</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button class="h-8 w-8 rounded-sm border border-white/15 text-white/70" data-action="dec" data-index="${index}">-</button>
-          <span class="min-w-[24px] text-center text-sm">${item.qty}</span>
-          <button class="h-8 w-8 rounded-sm border border-white/15 text-white/70" data-action="inc" data-index="${index}">+</button>
-        </div>
-        <div class="text-sm text-white">${formatMoney(lineTotal)}</div>
-        <button class="text-xs uppercase tracking-[0.3em] text-white/40" data-action="remove" data-index="${index}">Eliminar</button>
-      `;
-      listEl.appendChild(card);
-    });
-
-    if (subtotalEl) subtotalEl.textContent = formatMoney(subtotal);
-    if (totalEl) totalEl.textContent = formatMoney(subtotal);
-  };
-
-  listEl?.addEventListener('click', (event) => {
-    const target = event.target.closest('button');
-    if (!target) return;
-
-    const action = target.dataset.action;
-    const index = Number(target.dataset.index);
-    const cart = readCart();
-    const item = cart[index];
+  listEl.addEventListener('click', (event) => {
+    const btn = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]');
+    if (!btn) return;
+    const index = Number(btn.dataset.index);
+    const item = readCart()[index];
     if (!item) return;
-
-    if (action === 'inc') item.qty += 1;
-    if (action === 'dec') item.qty = Math.max(1, item.qty - 1);
-    if (action === 'remove') cart.splice(index, 1);
-
-    writeCart(cart);
-    renderCart();
+    if (btn.dataset.action === 'inc') updateQty(index, item.qty + 1);
+    if (btn.dataset.action === 'dec') updateQty(index, item.qty - 1);
+    if (btn.dataset.action === 'remove') removeItem(index);
   });
 
-  renderCart();
+  // ------------------------------------------------------------------ Cotización (precios reales de la API)
+  let quoteTimer: ReturnType<typeof setTimeout> | undefined;
+  let quoteSeq = 0;
 
-  checkoutForm?.addEventListener('submit', (event) => {
+  function setSummary(subtotal?: number, shipping?: number, total?: number, zone = '') {
+    const fmt = (v?: number) => (v == null ? '—' : formatMoney(v, currency()));
+    $('[data-subtotal]')!.textContent = fmt(subtotal);
+    $('[data-shipping]')!.textContent = fmt(shipping);
+    $('[data-total]')!.textContent = fmt(total);
+    $('[data-zone]')!.textContent = zone ? `(${zone})` : '';
+  }
+
+  function refreshQuote() {
+    clearTimeout(quoteTimer);
+    quoteTimer = setTimeout(async () => {
+      const items = cartPayload();
+      quoteErrorEl.textContent = '';
+      if (items.length === 0) return setSummary(0, 0, 0);
+      if (!country()) {
+        setSummary();
+        quoteErrorEl.textContent = 'Elige el país de envío para calcular el total.';
+        return;
+      }
+
+      const seq = ++quoteSeq;
+      try {
+        const q = await api.quote(items, country());
+        if (seq !== quoteSeq) return; // respuesta vieja
+        setSummary(q.subtotal, q.shipping, q.total, q.shippingZone);
+      } catch (err) {
+        if (seq !== quoteSeq) return;
+        setSummary();
+        quoteErrorEl.textContent = errorMessage(err);
+      }
+    }, 250);
+  }
+
+  // ------------------------------------------------------------------ Mercado: Costa Rica / Internacional
+  function setMarket(next: Market) {
+    market = next;
+    document.querySelectorAll<HTMLButtonElement>('[data-market]').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.dataset.market === next)),
+    );
+    document.querySelectorAll<HTMLFieldSetElement>('[data-fields]').forEach((fs) => {
+      const active = fs.dataset.fields === next;
+      fs.disabled = !active; // los campos deshabilitados no se validan ni se envían
+      fs.classList.toggle('hidden', !active);
+      fs.classList.toggle('grid', active);
+    });
+    document.querySelectorAll<HTMLElement>('[data-pay]').forEach((el) =>
+      el.classList.toggle('hidden', el.dataset.pay !== next),
+    );
+    setStatus('');
+    renderCart();
+    refreshQuote();
+    if (next === 'international') renderPayPalButtons();
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-market]').forEach((b) =>
+    b.addEventListener('click', () => setMarket(b.dataset.market as Market)),
+  );
+  countrySelect.addEventListener('change', refreshQuote);
+
+  function readCustomer(): Customer {
+    const data = new FormData(form); // solo incluye el fieldset activo
+    const get = (k: string) => String(data.get(k) ?? '').trim();
+    return {
+      name: get('name'),
+      email: get('email'),
+      phone: get('phone'),
+      address: {
+        line1: get('line1'),
+        line2: get('line2') || undefined,
+        city: get('city'),
+        state: get('state'),
+        postalCode: get('postalCode') || undefined,
+      },
+      note: get('note') || undefined,
+    };
+  }
+
+  // ------------------------------------------------------------------ SINPE Móvil
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const cart = readCart();
-    if (cart.length === 0) {
-      if (checkoutStatus) checkoutStatus.textContent = 'Tu carrito está vacío.';
+    if (market !== 'national') return;
+    if (!form.reportValidity()) return;
+    if (cartPayload().length === 0) return setStatus('Tu carrito está vacío.');
+
+    sinpeSubmit.disabled = true;
+    setStatus('Generando pedido…');
+    try {
+      const res = await api.createSinpeOrder(cartPayload(), readCustomer());
+      clearCart();
+      showSinpePanel(res.number, res.token, res.sinpe);
+    } catch (err) {
+      setStatus(errorMessage(err));
+    } finally {
+      sinpeSubmit.disabled = false;
+    }
+  });
+
+  function showSinpePanel(number: string, token: string, sinpe: { phone: string; name: string; amount: number; reference: string }) {
+    $('[data-checkout-card]')!.classList.add('hidden');
+    $('[data-sinpe-panel]')!.classList.remove('hidden');
+    $('[data-sinpe-number]')!.textContent = number;
+    $('[data-sinpe-amount]')!.textContent = formatMoney(sinpe.amount, 'CRC');
+    $('[data-sinpe-phone]')!.textContent = sinpe.phone;
+    $('[data-sinpe-name]')!.textContent = sinpe.name;
+    $('[data-sinpe-ref]')!.textContent = sinpe.reference;
+    $<HTMLAnchorElement>('[data-sinpe-later]')!.href = orderUrl(number, token);
+
+    const receiptForm = $<HTMLFormElement>('[data-receipt-form]')!;
+    const receiptStatus = $('[data-receipt-status]')!;
+    receiptForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const file = (receiptForm.elements.namedItem('file') as HTMLInputElement).files?.[0];
+      if (!file) return (receiptStatus.textContent = 'Adjunta el comprobante.');
+      const btn = receiptForm.querySelector('button')!;
+      btn.disabled = true;
+      receiptStatus.textContent = 'Subiendo…';
+      try {
+        await api.uploadSinpeReceipt(number, token, file);
+        window.location.href = orderUrl(number, token);
+      } catch (err) {
+        receiptStatus.textContent = errorMessage(err);
+        btn.disabled = false;
+      }
+    });
+    $('[data-sinpe-panel]')!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ------------------------------------------------------------------ PayPal
+  const PAYPAL_CLIENT_ID = import.meta.env.PUBLIC_PAYPAL_CLIENT_ID as string | undefined;
+  let paypalRendered = false;
+
+  function loadPayPalSdk(): Promise<any> {
+    const w = window as any;
+    if (w.paypal) return Promise.resolve(w.paypal);
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(PAYPAL_CLIENT_ID!)}&currency=USD&intent=capture&components=buttons`;
+      s.onload = () => resolve(w.paypal);
+      s.onerror = () => reject(new Error('No se pudo cargar PayPal'));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function renderPayPalButtons() {
+    if (paypalRendered) return;
+    if (!PAYPAL_CLIENT_ID) {
+      paypalContainer.innerHTML = '<p class="text-sm text-white/60">El pago internacional aún no está configurado.</p>';
       return;
     }
-
-    if (checkoutStatus) {
-      checkoutStatus.textContent = 'Solicitud enviada. Te contactaremos pronto.';
+    paypalRendered = true;
+    try {
+      const paypal = await loadPayPalSdk();
+      await paypal
+        .Buttons({
+          style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'pay' },
+          onClick: (_data: unknown, actions: any) => {
+            setStatus('');
+            if (cartPayload().length === 0) {
+              setStatus('Tu carrito está vacío.');
+              return actions.reject();
+            }
+            return form.reportValidity() ? actions.resolve() : actions.reject();
+          },
+          createOrder: async () => {
+            try {
+              const res = await api.createPaypalOrder(cartPayload(), country(), readCustomer());
+              return res.paypalOrderId;
+            } catch (err) {
+              setStatus(errorMessage(err));
+              throw err;
+            }
+          },
+          onApprove: async (data: { orderID: string }, actions: any) => {
+            setStatus('Confirmando pago…');
+            try {
+              const res = await api.capturePaypalOrder(data.orderID);
+              clearCart();
+              window.location.href = orderUrl(res.number, res.token);
+            } catch (err) {
+              if (err instanceof ApiError && err.code === 'INSTRUMENT_DECLINED') {
+                setStatus(err.message);
+                return actions.restart();
+              }
+              setStatus(errorMessage(err));
+            }
+          },
+          onCancel: () => setStatus('Pago cancelado. Tu carrito sigue guardado.'),
+          onError: (err: unknown) => {
+            console.error(err);
+            if (!statusEl.textContent) setStatus('No se pudo completar el pago con PayPal.');
+          },
+        })
+        .render(paypalContainer);
+    } catch (err) {
+      paypalRendered = false;
+      paypalContainer.innerHTML = `<p class="text-sm text-red-300">${escapeHtml(String((err as Error).message))}</p>`;
     }
+  }
 
-    writeCart([]);
+  // ------------------------------------------------------------------ Inicio
+  window.addEventListener(CART_EVENT, () => {
     renderCart();
-    checkoutForm.reset();
+    refreshQuote();
   });
+  setMarket('national');
 </script>
